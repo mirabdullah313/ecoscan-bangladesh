@@ -2,9 +2,13 @@
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
+  <script>try{var t=localStorage.getItem("ecoscan_theme");if(t==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EcoScan — AI Botanical Waste Intelligence & Rewards</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -170,6 +174,52 @@ section[id]{scroll-margin-top:90px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <meta name="claude:search" content="EcoScan is an AI waste scanner for Bangladesh. Take or upload a photo of rubbish to identify the material, get disposal steps, earn EcoPoints and grow a virtual terrarium. Dark green glass design, English and Bangla. Similar to a recycling helper app.">
+
+<style id="theme-light">
+html[data-theme="light"]{background:#eef6f0;color-scheme:light}
+html[data-theme="light"] body{background:radial-gradient(1100px 600px at 12% -5%,rgba(126,217,87,.28),transparent 60%),radial-gradient(900px 600px at 100% 10%,rgba(16,185,129,.16),transparent 60%),radial-gradient(800px 700px at 50% 110%,rgba(132,204,22,.18),transparent 60%),#f1f8f2!important;color:#10241a!important;background-attachment:fixed!important}
+html[data-theme="light"] body::after{opacity:.025}
+html[data-theme="light"] .botanical-grid{background-image:linear-gradient(to right,rgba(16,80,40,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(16,80,40,.05) 1px,transparent 1px)}
+html[data-theme="light"] .glass-card,html[data-theme="light"] .glass-pill{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.7))!important;border:1px solid rgba(16,80,40,.13)!important;box-shadow:0 18px 50px -22px rgba(16,60,30,.28),inset 0 1px 0 rgba(255,255,255,.9)}
+html[data-theme="light"] .glass-card:hover{border-color:rgba(60,160,40,.45)!important;box-shadow:0 22px 60px -22px rgba(40,140,40,.3),inset 0 1px 0 #fff}
+html[data-theme="light"] .text-crisp{color:#10241a!important}
+html[data-theme="light"] .text-crisp\/90{color:rgba(16,36,26,.9)!important}
+html[data-theme="light"] .text-sage{color:#4b6354!important}
+html[data-theme="light"] .text-limeEco,html[data-theme="light"] .text-limeBright{color:#2c8212!important}
+html[data-theme="light"] .text-limeEco\/80{color:rgba(44,130,18,.85)!important}
+html[data-theme="light"] .text-rose-300,html[data-theme="light"] .text-rose-400{color:#be123c!important}
+html[data-theme="light"] .text-amber-300{color:#a16207!important}
+html[data-theme="light"] .bg-moss{background:#e4f0e7!important}
+html[data-theme="light"] .bg-obsidian\/90{background:rgba(241,248,242,.92)!important}
+html[data-theme="light"] .bg-white\/5,html[data-theme="light"] .bg-white\/10{background:rgba(16,80,40,.06)!important}
+html[data-theme="light"] .bg-white\/5:hover,html[data-theme="light"] .hover\:bg-white\/5:hover,html[data-theme="light"] .hover\:bg-white\/10:hover{background:rgba(16,80,40,.11)!important}
+html[data-theme="light"] .bg-black\/25,html[data-theme="light"] .bg-black\/30,html[data-theme="light"] .bg-black\/35,html[data-theme="light"] .bg-black\/40,html[data-theme="light"] .bg-black\/45,html[data-theme="light"] .bg-black\/50{background:rgba(16,80,40,.07)!important}
+html[data-theme="light"] .border-white\/5,html[data-theme="light"] .border-white\/10,html[data-theme="light"] .border-white\/15{border-color:rgba(16,80,40,.14)!important}
+html[data-theme="light"] .bg-limeEco\/10,html[data-theme="light"] .bg-limeEco\/15,html[data-theme="light"] .bg-limeEco\/20{background:rgba(94,190,56,.16)!important}
+html[data-theme="light"] .bg-limeEco\/10{background:rgba(94,190,56,.1)!important}
+html[data-theme="light"] .border-limeEco\/25,html[data-theme="light"] .border-limeEco\/30,html[data-theme="light"] .border-limeEco\/35,html[data-theme="light"] .border-limeEco\/40{border-color:rgba(60,150,30,.4)!important}
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{color:#10241a}
+html[data-theme="light"] input::placeholder,html[data-theme="light"] textarea::placeholder{color:#6f8576}
+html[data-theme="light"] select option{background:#fff;color:#10241a}
+html[data-theme="light"] ::-webkit-scrollbar-track{background:#eef6f0}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#b5d3bb}
+html[data-theme="light"] ::selection{background:#7ed957;color:#04110a}
+html[data-theme="light"] .bg-clip-text.from-crisp{background-image:linear-gradient(to right,#10241a 0%,#2c8212 55%,#0f9f6e 100%)!important}
+/* keep these dark on purpose */
+html[data-theme="light"] #wrapped-story-card .text-crisp{color:#F4FBF6!important}
+html[data-theme="light"] #wrapped-story-card .text-sage{color:#9CAFA3!important}
+html[data-theme="light"] #wrapped-story-card .text-limeEco{color:#7ED957!important}
+html[data-theme="light"] #wrapped-story-card .bg-white\/5,html[data-theme="light"] #wrapped-story-card .bg-white\/10{background:rgba(255,255,255,.08)!important}
+html[data-theme="light"] #wrapped-story-card .bg-black\/30,html[data-theme="light"] #wrapped-story-card .bg-black\/35,html[data-theme="light"] #wrapped-story-card .bg-black\/40{background:rgba(0,0,0,.3)!important}
+html[data-theme="light"] #wrapped-story-card .border-white\/10{border-color:rgba(255,255,255,.1)!important}
+html[data-theme="light"] .ar-box .text-crisp{color:#F4FBF6!important}
+html[data-theme="light"] .ar-box .text-limeEco{color:#7ED957!important}
+html[data-theme="light"] #toast-container .text-crisp{color:#10241a!important}
+#theme-toggle .icon-sun{display:none}
+html[data-theme="light"] #theme-toggle .icon-sun{display:block}
+html[data-theme="light"] #theme-toggle .icon-moon{display:none}
+body,.glass-card,.glass-pill{transition:background-color .3s,color .3s,border-color .3s}
+</style>
 </head>
 <body class="font-sans antialiased selection:bg-limeEco selection:text-obsidian botanical-grid">
 
@@ -177,11 +227,46 @@ section[id]{scroll-margin-top:90px}
     <div class="glass-card rounded-3xl p-6 w-full max-w-sm space-y-4">
       <div class="flex items-start justify-between">
         <div><h3 class="font-display font-bold text-xl text-crisp" id="auth-title">Create your EcoScan profile</h3>
-        <p class="text-xs text-sage mt-1" id="auth-note"></p></div>
+        <p class="text-xs text-sage mt-1" id="auth-note">Join with your email to save points and history.</p></div>
         <button type="button" onclick="closeAuth()" aria-label="Close" class="w-8 h-8 rounded-full bg-white/10 text-crisp cursor-pointer">✕</button>
       </div>
-      <input id="auth-name" type="text" maxlength="40" placeholder="Your name" class="w-full bg-moss border border-limeEco/30 rounded-2xl px-4 py-3 text-sm text-crisp focus:outline-none" onkeydown="if(event.key==='Enter')saveProfile()" />
-      <button type="button" onclick="saveProfile()" class="btn-lime w-full py-3 rounded-full font-display font-bold text-sm cursor-pointer" id="auth-save">Sign up</button>
+
+      <div id="auth-signed-out" class="space-y-3">
+        <div id="auth-error" class="hidden text-xs text-rose-300"></div>
+
+        <div id="auth-choose" class="space-y-3">
+          <button type="button" onclick="showAuthView('email')" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-semibold text-crisp cursor-pointer transition">
+            <svg class="w-5 h-5 shrink-0 text-crisp" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v.5H4z"/></svg>
+            <span class="flex-1 text-center pr-5">Use email</span>
+          </button>
+          <button type="button" id="auth-google" onclick="googleSignIn()" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-semibold text-crisp cursor-pointer transition">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+            <span class="flex-1 text-center pr-5">Continue with Google</span>
+          </button>
+        </div>
+
+        <div id="auth-emailform" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-full bg-black/40 border border-white/10 text-xs font-semibold">
+            <button type="button" id="auth-tab-signup" onclick="setAuthMode('signup')" class="py-2 rounded-full cursor-pointer">Sign up</button>
+            <button type="button" id="auth-tab-signin" onclick="setAuthMode('signin')" class="py-2 rounded-full cursor-pointer">Sign in</button>
+          </div>
+          <input id="auth-name" type="text" maxlength="40" autocomplete="name" placeholder="Your name" class="w-full bg-moss border border-limeEco/30 rounded-2xl px-4 py-3 text-sm text-crisp focus:outline-none" />
+          <input id="auth-email" type="email" autocomplete="email" placeholder="Email address" class="w-full bg-moss border border-limeEco/30 rounded-2xl px-4 py-3 text-sm text-crisp focus:outline-none" />
+          <input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="Password (min 6 characters)" class="w-full bg-moss border border-limeEco/30 rounded-2xl px-4 py-3 text-sm text-crisp focus:outline-none" onkeydown="if(event.key==='Enter')submitAuth()" />
+          <button type="button" onclick="submitAuth()" class="btn-lime w-full py-3 rounded-full font-display font-bold text-sm cursor-pointer" id="auth-save">Sign up</button>
+          <button type="button" id="auth-forgot" onclick="forgotPassword()" class="hidden w-full text-[11px] text-limeEco hover:underline cursor-pointer">Forgot password?</button>
+          <button type="button" onclick="showAuthView('choose')" class="w-full text-[11px] text-sage hover:text-crisp cursor-pointer">← Other options</button>
+        </div>
+      </div>
+
+      <div id="auth-signed-in" class="hidden space-y-3">
+        <div class="p-4 rounded-2xl bg-black/35 border border-white/10">
+          <div class="font-display font-bold text-crisp" id="auth-user-name"></div>
+          <div class="text-xs text-sage mt-0.5 break-all" id="auth-user-email"></div>
+        </div>
+        <button type="button" onclick="signOutUser()" class="w-full py-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-semibold text-crisp cursor-pointer">Sign out</button>
+      </div>
+
       <div class="text-[11px] text-sage" id="auth-status"></div>
     </div>
   </div>
@@ -221,6 +306,10 @@ section[id]{scroll-margin-top:90px}
         </a>
 
         <button id="auth-btn" onclick="openAuth()" class="btn-lime px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold cursor-pointer max-w-[110px] truncate">Sign up</button>
+        <button id="theme-toggle" onclick="toggleTheme()" aria-label="Switch between day and night mode" title="Day / Night" class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-white/15 bg-white/5 hover:border-limeEco/50 hover:text-limeEco text-crisp transition cursor-pointer">
+          <svg class="icon-moon w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
         <button id="lang-toggle" onclick="toggleLanguage()" class="px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-white/15 bg-white/5 hover:border-limeEco/50 hover:text-limeEco transition cursor-pointer">
           বাংলা
         </button>
@@ -2662,8 +2751,8 @@ section[id]{scroll-margin-top:90px}
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { color: '#9CAFA3', font: { size: 10 } }, grid: { display: false } },
-            y: { beginAtZero: true, ticks: { color: '#9CAFA3', font: { size: 10 }, precision: 0 }, grid: { color: 'rgba(255,255,255,0.05)' } }
+            x: { ticks: { color: chartTick(), font: { size: 10 } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: chartTick(), font: { size: 10 }, precision: 0 }, grid: { color: chartGrid() } }
           }
         }
       });
@@ -2852,13 +2941,13 @@ section[id]{scroll-margin-top:90px}
           },
           scales: isDoughnut ? {} : {
             x: {
-              ticks: { color: '#9CAFA3', font: { family: 'Plus Jakarta Sans', size: 12 } },
-              grid: { color: 'rgba(255, 255, 255, 0.05)' }
+              ticks: { color: chartTick(), font: { family: 'Plus Jakarta Sans', size: 12 } },
+              grid: { color: chartGrid() }
             },
             y: {
               beginAtZero: true,
-              ticks: { color: '#9CAFA3', font: { family: 'Plus Jakarta Sans', size: 12 } },
-              grid: { color: 'rgba(126, 217, 87, 0.08)' }
+              ticks: { color: chartTick(), font: { family: 'Plus Jakarta Sans', size: 12 } },
+              grid: { color: chartGrid(true) }
             }
           }
         }
@@ -3202,29 +3291,240 @@ section[id]{scroll-margin-top:90px}
 
     // ===== Accounts & cloud history =====
     const cloud = { db: null, id: null, doc: null, ready: false, timer: null };
-    function refreshAuthUi() {
-      const b = $('auth-btn');
-      if (b) b.textContent = appState.name ? appState.name.split(' ')[0] : 'Sign up';
-      const st = $('auth-status');
-      if (st) st.textContent = cloud.ready ? 'Signed in with your Claude account. Your points and scan history sync across devices.' : 'Cloud sign-in is unavailable here, so your progress is saved on this device only.';
-      const t = $('auth-title');
-      if (t) t.textContent = appState.name ? 'Your EcoScan profile' : 'Create your EcoScan profile';
+    // ===== Day / Night mode =====
+    const isLight = () => document.documentElement.getAttribute('data-theme') === 'light';
+    const chartTick = () => isLight() ? '#4b6354' : '#9CAFA3';
+    const chartGrid = (green) => isLight() ? 'rgba(16,80,40,0.10)' : (green ? 'rgba(126, 217, 87, 0.08)' : 'rgba(255,255,255,0.05)');
+    function toggleTheme() {
+      const light = !isLight();
+      if (light) document.documentElement.setAttribute('data-theme', 'light');
+      else document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem('ecoscan_theme', light ? 'light' : 'dark'); } catch (e) {}
+      try { renderWeeklyImpactChart(); renderMainEcoChart(); } catch (e) {}
+      showToast(light ? 'Day mode on ☀️' : 'Night mode on 🌙');
     }
+
+    // ===== Email sign up / sign in + welcome email =====
+    // Fill these in to go live (see SETUP.md). Leave blank to run in on-device demo mode.
+    const AUTH_CONFIG = {
+      firebase: { apiKey: '', authDomain: '', projectId: '', appId: '' },
+      emailjs:  { publicKey: '', serviceId: '', templateId: '' }
+    };
+    const authState = { user: null, mode: 'signup', fb: null };
+    const fbOn = () => !!(AUTH_CONFIG.firebase.apiKey && window.firebase);
+    const mailOn = () => !!(AUTH_CONFIG.emailjs.publicKey && AUTH_CONFIG.emailjs.serviceId && AUTH_CONFIG.emailjs.templateId && window.emailjs);
+    const ACCOUNTS_KEY = 'ecoscan_accounts_v1', SESSION_KEY = 'ecoscan_session_v1';
+
+    function readJson(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+    async function hashPw(pw, saltHex) {
+      const salt = saltHex ? Uint8Array.from(saltHex.match(/../g).map(h => parseInt(h, 16))) : crypto.getRandomValues(new Uint8Array(16));
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, key, 256);
+      const hex = (u) => Array.from(u).map(x => x.toString(16).padStart(2, '0')).join('');
+      return { salt: hex(salt), hash: hex(new Uint8Array(bits)) };
+    }
+
+    function showAuthView(v) {
+      $('auth-choose').classList.toggle('hidden', v !== 'choose');
+      $('auth-emailform').classList.toggle('hidden', v !== 'email');
+      authError('');
+      if (v === 'email') setAuthMode(authState.mode);
+    }
+
+    async function googleSignIn() {
+      authError('');
+      if (!fbOn()) return authError('Google sign-in needs Firebase keys. Add them in AUTH_CONFIG (see SETUP.md).');
+      try {
+        const cred = await authState.fb.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        const u = { email: cred.user.email, name: cred.user.displayName || '' };
+        applyUser(u);
+        closeAuth();
+        const first = (u.name || u.email).split(' ')[0];
+        if (cred.additionalUserInfo && cred.additionalUserInfo.isNewUser) {
+          showToast('Welcome to EcoScan, ' + first + '! 🌱');
+          sendWelcomeEmail(u.name || u.email.split('@')[0], u.email).then(ok => { if (ok) showToast('Welcome email sent to ' + u.email); });
+        } else {
+          showToast('Welcome back, ' + first + '!');
+        }
+      } catch (e) {
+        if (e && (e.code || '').includes('popup-closed')) return;
+        authError(friendlyAuthError(e));
+      }
+    }
+
+    function setAuthMode(m) {
+      authState.mode = m;
+      const up = m === 'signup';
+      $('auth-name').classList.toggle('hidden', !up);
+      $('auth-forgot').classList.toggle('hidden', up || !fbOn());
+      $('auth-save').textContent = up ? 'Sign up' : 'Sign in';
+      $('auth-title').textContent = up ? 'Create your EcoScan profile' : 'Welcome back';
+      $('auth-password').autocomplete = up ? 'new-password' : 'current-password';
+      $('auth-tab-signup').className = 'py-2 rounded-full cursor-pointer ' + (up ? 'btn-lime' : 'text-sage');
+      $('auth-tab-signin').className = 'py-2 rounded-full cursor-pointer ' + (!up ? 'btn-lime' : 'text-sage');
+      authError('');
+    }
+    function authError(msg) {
+      const e = $('auth-error');
+      e.textContent = msg || '';
+      e.classList.toggle('hidden', !msg);
+    }
+    function friendlyAuthError(e) {
+      const c = (e && e.code) || '';
+      if (c.includes('email-already-in-use')) return 'That email already has an account. Try signing in.';
+      if (c.includes('invalid-email')) return 'Please enter a valid email address.';
+      if (c.includes('weak-password')) return 'Password must be at least 6 characters.';
+      if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return 'Email or password is incorrect.';
+      if (c.includes('too-many-requests')) return 'Too many attempts. Please wait a bit and try again.';
+      if (c.includes('account-exists-with-different-credential')) return 'That email is registered with a password. Sign in with email instead.';
+      if (c.includes('popup-blocked')) return 'Your browser blocked the Google popup. Allow popups and retry.';
+      if (c.includes('network')) return 'Network error. Check your connection.';
+      return (e && e.message) || 'Something went wrong. Please try again.';
+    }
+
+    function applyUser(u) {
+      authState.user = u;
+      if (u) {
+        appState.name = (u.name || u.email.split('@')[0]).slice(0, 40);
+        persistLocal();
+      }
+      refreshAuthUi();
+      if (u) renderAll();
+    }
+
+    function refreshAuthUi() {
+      const u = authState.user;
+      const b = $('auth-btn');
+      if (b) b.textContent = u ? (u.name || u.email).split(' ')[0] : 'Sign up';
+      $('auth-signed-out').classList.toggle('hidden', !!u);
+      $('auth-signed-in').classList.toggle('hidden', !u);
+      if (u) {
+        $('auth-title').textContent = 'Your EcoScan profile';
+        $('auth-note').textContent = '';
+        $('auth-user-name').textContent = u.name || u.email.split('@')[0];
+        $('auth-user-email').textContent = u.email;
+      } else {
+        $('auth-note').textContent = 'Join with your email to save points and history.';
+        setAuthMode(authState.mode);
+      }
+      const st = $('auth-status');
+      if (st) st.textContent = fbOn()
+        ? 'Secure email sign-in is on.'
+        : 'Demo mode: accounts are stored on this device only. Add your Firebase keys to enable real accounts.';
+    }
+
     function openAuth() {
-      $('auth-name').value = appState.name || '';
       $('auth-modal').classList.remove('hidden');
       refreshAuthUi();
+      showAuthView('choose');
     }
     function closeAuth() { $('auth-modal').classList.add('hidden'); }
-    function saveProfile() {
-      const n = $('auth-name').value.trim().slice(0, 40);
-      if (!n) { showToast('Please enter your name.'); return; }
-      appState.name = n;
-      saveState();
-      refreshAuthUi();
-      closeAuth();
-      showToast('Welcome, ' + n + '! Your history is now saved.');
+
+    async function sendWelcomeEmail(name, email) {
+      if (!mailOn()) return false;
+      try {
+        await emailjs.send(AUTH_CONFIG.emailjs.serviceId, AUTH_CONFIG.emailjs.templateId,
+          { to_name: name, to_email: email, app_url: location.origin + location.pathname },
+          { publicKey: AUTH_CONFIG.emailjs.publicKey });
+        return true;
+      } catch (e) { return false; }
     }
+
+    async function submitAuth() {
+      const email = $('auth-email').value.trim().toLowerCase();
+      const pw = $('auth-password').value;
+      const name = $('auth-name').value.trim().slice(0, 40);
+      const up = authState.mode === 'signup';
+      authError('');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return authError('Please enter a valid email address.');
+      if (pw.length < 6) return authError('Password must be at least 6 characters.');
+      if (up && !name) return authError('Please enter your name.');
+
+      const btn = $('auth-save');
+      btn.disabled = true; btn.style.opacity = '.6';
+      try {
+        let user;
+        if (fbOn()) {
+          if (up) {
+            const cred = await authState.fb.createUserWithEmailAndPassword(email, pw);
+            await cred.user.updateProfile({ displayName: name });
+            user = { email, name };
+          } else {
+            const cred = await authState.fb.signInWithEmailAndPassword(email, pw);
+            user = { email, name: cred.user.displayName || '' };
+          }
+        } else {
+          const accts = readJson(ACCOUNTS_KEY, {});
+          if (up) {
+            if (accts[email]) throw { code: 'email-already-in-use' };
+            const h = await hashPw(pw);
+            accts[email] = { name, salt: h.salt, hash: h.hash };
+            localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accts));
+            user = { email, name };
+          } else {
+            const a = accts[email];
+            if (!a) throw { code: 'user-not-found' };
+            const h = await hashPw(pw, a.salt);
+            if (h.hash !== a.hash) throw { code: 'wrong-password' };
+            user = { email, name: a.name };
+          }
+          localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+        }
+        applyUser(user);
+        $('auth-password').value = '';
+        closeAuth();
+        if (up) {
+          showToast('Welcome to EcoScan, ' + name.split(' ')[0] + '! 🌱');
+          sendWelcomeEmail(name, email).then(ok => {
+            if (ok) showToast('Welcome email sent to ' + email);
+          });
+        } else {
+          showToast('Welcome back, ' + (user.name || email).split(' ')[0] + '!');
+        }
+      } catch (e) {
+        authError(friendlyAuthError(e));
+      } finally {
+        btn.disabled = false; btn.style.opacity = '';
+      }
+    }
+
+    async function forgotPassword() {
+      const email = $('auth-email').value.trim();
+      if (!email) return authError('Enter your email above first.');
+      try {
+        await authState.fb.sendPasswordResetEmail(email);
+        authError('');
+        showToast('Password reset email sent.');
+      } catch (e) { authError(friendlyAuthError(e)); }
+    }
+
+    async function signOutUser() {
+      try { if (fbOn()) await authState.fb.signOut(); } catch (e) {}
+      localStorage.removeItem(SESSION_KEY);
+      authState.user = null;
+      appState.name = '';
+      persistLocal();
+      refreshAuthUi();
+      renderAll();
+      closeAuth();
+      showToast('Signed out.');
+    }
+
+    function initAuth() {
+      if (mailOn()) { try { emailjs.init({ publicKey: AUTH_CONFIG.emailjs.publicKey }); } catch (e) {} }
+      if (fbOn()) {
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(AUTH_CONFIG.firebase);
+          authState.fb = firebase.auth();
+          authState.fb.onAuthStateChanged(u => applyUser(u ? { email: u.email, name: u.displayName || '' } : null));
+          return;
+        } catch (e) { /* fall through to demo mode */ }
+      }
+      const sess = readJson(SESSION_KEY, null);
+      if (sess && sess.email) applyUser(sess); else refreshAuthUi();
+    }
+    window.addEventListener('DOMContentLoaded', initAuth);
+
     function cloudSave() {
       if (!cloud.ready || !cloud.doc) return;
       clearTimeout(cloud.timer);
