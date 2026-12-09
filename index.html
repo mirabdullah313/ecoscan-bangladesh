@@ -1,0 +1,3285 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoScan — AI Botanical Waste Intelligence & Rewards</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#060D08',
+            forest: '#0B160E',
+            moss: '#102015',
+            limeEco: '#7ED957',
+            limeBright: '#84CC16',
+            sage: '#9CAFA3',
+            crisp: '#F4FBF6',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Hind Siliguri"', 'sans-serif'],
+            display: ['"Space Grotesk"', '"Hind Siliguri"', 'sans-serif'],
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 4s ease-in-out infinite',
+            'scan-laser': 'scanLaser 2.2s ease-in-out infinite',
+            'firefly': 'fireflyFloat 5s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.55', transform: 'scale(1)' },
+              '50%': { opacity: '0.9', transform: 'scale(1.06)' },
+            },
+            scanLaser: {
+              '0%': { top: '4%', opacity: '0.2' },
+              '50%': { top: '92%', opacity: '1' },
+              '100%': { top: '4%', opacity: '0.2' },
+            },
+            fireflyFloat: {
+              '0%, 100%': { transform: 'translate(0px, 0px) scale(0.9)', opacity: '0.35' },
+              '33%': { transform: 'translate(10px, -14px) scale(1.25)', opacity: '1' },
+              '66%': { transform: 'translate(-8px, -6px) scale(1)', opacity: '0.7' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #060D08;
+      color: #F4FBF6;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(126, 217, 87, 0.11) 0%, transparent 42%),
+        radial-gradient(circle at 82% 24%, rgba(22, 101, 52, 0.22) 0%, transparent 48%),
+        radial-gradient(circle at 50% 78%, rgba(132, 204, 22, 0.07) 0%, transparent 50%);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(16, 32, 21, 0.72) 0%, rgba(10, 22, 14, 0.62) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(132, 204, 22, 0.18);
+      box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(244, 251, 246, 0.06);
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(126, 217, 87, 0.38);
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.75), 0 0 28px -6px rgba(126, 217, 87, 0.16);
+    }
+
+    .glass-pill {
+      background: rgba(16, 32, 21, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(132, 204, 22, 0.22);
+    }
+
+    .botanical-orb {
+      background: radial-gradient(circle at 30% 25%, rgba(244, 251, 246, 0.22) 0%, rgba(126, 217, 87, 0.14) 32%, rgba(16, 42, 24, 0.45) 68%, rgba(6, 13, 8, 0.9) 100%);
+      box-shadow:
+        inset -16px -20px 45px rgba(4, 12, 7, 0.9),
+        inset 12px 14px 32px rgba(126, 217, 87, 0.32),
+        0 0 70px rgba(126, 217, 87, 0.22),
+        0 0 120px rgba(22, 163, 74, 0.16);
+      border: 1px solid rgba(163, 230, 53, 0.35);
+    }
+
+    .botanical-grid {
+      background-size: 44px 44px;
+      background-image:
+        linear-gradient(to right, rgba(126, 217, 87, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(126, 217, 87, 0.04) 1px, transparent 1px);
+    }
+
+    .btn-lime {
+      background: linear-gradient(135deg, #8CE65C 0%, #65C438 100%);
+      color: #051108;
+      box-shadow: 0 8px 25px -4px rgba(126, 217, 87, 0.45);
+      transition: all 0.25s ease;
+    }
+    .btn-lime:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px -2px rgba(126, 217, 87, 0.65);
+      filter: brightness(1.05);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060D08;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1B3623;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7ED957;
+    }
+
+    .eco-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 999px;
+      animation: particleFly 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes particleFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
+    }
+
+    .ar-box {
+      position: absolute;
+      border-radius: 12px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+    }
+    .ar-box:hover {
+      transform: scale(1.02);
+      z-index: 30;
+    }
+  </style>
+<style>
+html{background:#050a07}
+body{background:radial-gradient(1100px 600px at 12% -5%,rgba(126,217,87,.16),transparent 60%),radial-gradient(900px 600px at 100% 10%,rgba(16,185,129,.14),transparent 60%),radial-gradient(800px 700px at 50% 110%,rgba(132,204,22,.10),transparent 60%),#050a07!important;background-attachment:fixed!important}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.glass-card,.glass-pill{background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.015))!important;border:1px solid rgba(255,255,255,.09)!important;backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 20px 60px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08)}
+.glass-card{transition:transform .35s,border-color .35s,box-shadow .35s}
+.glass-card:hover{border-color:rgba(126,217,87,.35)!important;box-shadow:0 24px 70px -20px rgba(126,217,87,.22),inset 0 1px 0 rgba(255,255,255,.1)}
+.btn-lime{background:linear-gradient(135deg,#a3f06b,#7ed957 45%,#3fbf6a)!important;color:#04110a!important;box-shadow:0 10px 34px -8px rgba(126,217,87,.65),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .25s,box-shadow .25s}
+.btn-lime:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 16px 44px -8px rgba(126,217,87,.85)}
+h1,h2{letter-spacing:-.02em}
+section[id]{scroll-margin-top:90px}
+::selection{background:#7ed957;color:#04110a}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#1f3a27;border-radius:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<meta name="claude:search" content="EcoScan is an AI waste scanner for Bangladesh. Take or upload a photo of rubbish to identify the material, get disposal steps, earn EcoPoints and grow a virtual terrarium. Dark green glass design, English and Bangla. Similar to a recycling helper app.">
+</head>
+<body class="font-sans antialiased selection:bg-limeEco selection:text-obsidian botanical-grid">
+
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this)closeAuth()">
+    <div class="glass-card rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-start justify-between">
+        <div><h3 class="font-display font-bold text-xl text-crisp" id="auth-title">Create your EcoScan profile</h3>
+        <p class="text-xs text-sage mt-1" id="auth-note"></p></div>
+        <button type="button" onclick="closeAuth()" aria-label="Close" class="w-8 h-8 rounded-full bg-white/10 text-crisp cursor-pointer">✕</button>
+      </div>
+      <input id="auth-name" type="text" maxlength="40" placeholder="Your name" class="w-full bg-moss border border-limeEco/30 rounded-2xl px-4 py-3 text-sm text-crisp focus:outline-none" onkeydown="if(event.key==='Enter')saveProfile()" />
+      <button type="button" onclick="saveProfile()" class="btn-lime w-full py-3 rounded-full font-display font-bold text-sm cursor-pointer" id="auth-save">Sign up</button>
+      <div class="text-[11px] text-sage" id="auth-status"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 max-w-sm pointer-events-none"></div>
+
+  
+
+  <!-- Floating Glassmorphic Navbar -->
+  <header class="sticky top-2 sm:top-4 z-40 px-4 sm:px-6 lg:px-8">
+    <nav class="max-w-7xl mx-auto glass-pill rounded-full px-3 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-2 shadow-2xl">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-limeEco to-emerald-600 flex items-center justify-center shadow-[0_0_20px_rgba(126,217,87,0.5)] group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-obsidian" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 20h10"/>
+            <path d="M10 20c5.5-2.5.8-6.4 3-10"/>
+            <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/>
+            <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
+          </svg>
+        </div>
+        <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-crisp">Eco<span class="text-limeEco">Scan</span></span>
+      </a>
+
+      <div class="hidden lg:flex items-center gap-1 bg-black/25 px-2 py-1.5 rounded-full border border-white/5">
+        <a href="#scanner" data-i18n="nav_scan" class="px-3.5 py-1.5 rounded-full text-sm font-medium bg-limeEco/15 text-limeEco transition">AI Scanner</a>
+        <a href="#dashboard" data-i18n="nav_rewards" class="px-3.5 py-1.5 rounded-full text-sm font-medium text-sage hover:text-crisp transition">EcoImpact</a>
+        <a href="#graphs-insights" data-i18n="nav_graphs" class="px-3.5 py-1.5 rounded-full text-sm font-medium text-sage hover:text-crisp transition">Graphs & Insights</a>
+        <a href="#sponsor-contact" data-i18n="nav_sponsor" class="px-3.5 py-1.5 rounded-full text-sm font-medium text-sage hover:text-crisp transition">Sponsor & Contact</a>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <a href="#dashboard" class="flex items-center gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-limeEco/15 border border-limeEco/40 hover:bg-limeEco/25 transition cursor-pointer group" title="View EcoPoints & Eco-Wrapped">
+          <span class="w-2 h-2 rounded-full bg-limeEco animate-ping"></span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sage hidden sm:inline">EcoPoints</span>
+          <span id="nav-points" class="font-display font-bold text-sm text-limeEco">0</span>
+        </a>
+
+        <button id="auth-btn" onclick="openAuth()" class="btn-lime px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold cursor-pointer max-w-[110px] truncate">Sign up</button>
+        <button id="lang-toggle" onclick="toggleLanguage()" class="px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-white/15 bg-white/5 hover:border-limeEco/50 hover:text-limeEco transition cursor-pointer">
+          বাংলা
+        </button>
+
+        <button onclick="toggleMobileMenu()" aria-label="Toggle navigation menu" class="lg:hidden p-1.5 rounded-full bg-white/5 border border-white/10 text-crisp hover:border-limeEco/40">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" class="hidden lg:hidden max-w-7xl mx-auto mt-2 glass-card rounded-3xl p-4 flex flex-col gap-2">
+      <a href="#scanner" onclick="toggleMobileMenu()" data-i18n="nav_scan" class="px-4 py-2.5 rounded-2xl text-sm font-medium text-limeEco bg-limeEco/10">AI Scanner</a>
+      <a href="#dashboard" onclick="toggleMobileMenu()" data-i18n="nav_rewards" class="px-4 py-2.5 rounded-2xl text-sm font-medium text-sage hover:text-crisp">EcoImpact</a>
+      <a href="#graphs-insights" onclick="toggleMobileMenu()" data-i18n="nav_graphs" class="px-4 py-2.5 rounded-2xl text-sm font-medium text-sage hover:text-crisp">Graphs & Insights</a>
+      <a href="#sponsor-contact" onclick="toggleMobileMenu()" data-i18n="nav_sponsor" class="px-4 py-2.5 rounded-2xl text-sm font-medium text-sage hover:text-crisp">Sponsor & Contact</a>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="relative pt-10 pb-20 lg:pt-16 lg:pb-28 px-4 sm:px-6 lg:px-8 overflow-hidden">
+    <div class="absolute top-12 left-1/2 -translate-x-1/2 w-[620px] h-[620px] bg-limeEco/10 rounded-full blur-[130px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+      <!-- Left Hero Typography & Stats -->
+      <div class="lg:col-span-6 space-y-7 text-left z-10">
+        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-pill text-xs font-medium text-limeEco">
+          <span class="w-2 h-2 rounded-full bg-limeEco"></span>
+          <span data-i18n="hero_badge">AI Vision for Mindful Waste Disposal</span>
+        </div>
+
+        <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-[62px] leading-[1.08] tracking-tight text-crisp">
+          <span data-i18n="hero_title_1">Eco Intelligence</span><br/>
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-crisp via-limeEco to-emerald-400" data-i18n="hero_title_2">That Powers Clean</span><br/>
+          <span data-i18n="hero_title_3">Disposal Futures</span>
+        </h1>
+
+        <p data-i18n="hero_subtitle" class="text-sage text-base sm:text-lg max-w-xl leading-relaxed">
+          Scan single items or entire waste piles with AR detection, decode plastic resin numbers, track your EcoPoints, and grow your living botanical terrarium with every scan.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4 pt-1">
+          <a href="#scanner" class="btn-lime px-7 py-3.5 rounded-full font-semibold text-sm sm:text-base inline-flex items-center gap-2.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span data-i18n="hero_cta_scan">Start Scanning Now</span>
+          </a>
+
+          <a href="#graphs-insights" class="px-6 py-3.5 rounded-full glass-pill font-semibold text-sm sm:text-base text-crisp hover:border-limeEco/50 hover:text-limeEco transition inline-flex items-center gap-2">
+            <span>Graphs & Insights</span>
+          </a>
+
+          <button onclick="openEcoWrappedModal()" class="px-6 py-3.5 rounded-full glass-pill font-semibold text-sm sm:text-base text-crisp hover:border-limeEco/50 hover:text-limeEco transition inline-flex items-center gap-2 cursor-pointer">
+            <span data-i18n="hero_cta_wrapped">Eco-Wrapped</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 sm:gap-8 pt-6 border-t border-white/10 max-w-lg">
+          <div>
+            <div class="font-display font-bold text-2xl sm:text-3xl text-crisp">7</div>
+            <div data-i18n="stat_accuracy" class="text-xs text-sage mt-1">Plastic Resin Codes Decoded</div>
+          </div>
+          <div>
+            <div class="font-display font-bold text-2xl sm:text-3xl text-limeEco" id="hero-districts-stat">12</div>
+            <div data-i18n="stat_districts" class="text-xs text-sage mt-1">BD Districts in Directory</div>
+          </div>
+          <div>
+            <div class="font-display font-bold text-2xl sm:text-3xl text-crisp" id="hero-co2-stat">0 g</div>
+            <div data-i18n="stat_co2" class="text-xs text-sage mt-1">Your CO₂ Offset Saved (est.)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Hero Visual: 4-Stage Living Evolving Eco-Terrarium Orb + HUD Callouts -->
+      <div class="lg:col-span-6 relative flex flex-col items-center justify-center min-h-[420px] sm:min-h-[490px]">
+        <div class="hidden sm:flex items-center gap-3 glass-pill px-3.5 py-2.5 rounded-2xl absolute top-2 left-0 lg:-left-4 z-20 animate-float">
+          <div class="flex -space-x-2">
+            <span class="w-7 h-7 rounded-full bg-emerald-500/30 border border-limeEco/50 flex items-center justify-center text-xs font-bold text-limeEco">A</span>
+            <span class="w-7 h-7 rounded-full bg-limeEco/30 border border-limeEco/50 flex items-center justify-center text-xs font-bold text-crisp">R</span>
+            <span class="w-7 h-7 rounded-full bg-teal-500/30 border border-limeEco/50 flex items-center justify-center text-xs font-bold text-limeEco">+</span>
+          </div>
+          <div>
+            <div id="terrarium-stage-pill" class="text-xs font-bold text-crisp">Stage 1 • Sprout</div>
+            <div class="text-[11px] text-sage">Evolves with EcoPoints</div>
+          </div>
+        </div>
+
+        <div class="hidden md:block glass-pill px-4 py-3 rounded-2xl absolute top-14 right-0 z-20 max-w-[215px] animate-float">
+          <div class="flex items-center gap-2 text-xs font-semibold text-limeEco mb-1">
+            <span class="w-2 h-2 rounded-full bg-limeEco"></span>
+            <span>Living Terrarium</span>
+          </div>
+          <p id="terrarium-stage-desc" class="text-[11px] text-sage leading-snug">
+            Seedling sprout thriving in rich dark soil. Earn points to grow ferns, mushrooms & fireflies.
+          </p>
+        </div>
+
+        <div class="relative w-72 h-72 sm:w-[352px] sm:h-[352px] lg:w-[370px] lg:h-[370px] rounded-full botanical-orb flex items-center justify-center animate-pulse-glow overflow-hidden">
+          <div class="absolute inset-4 rounded-full border border-limeEco/20 pointer-events-none"></div>
+          <div class="absolute inset-0 pointer-events-none overflow-hidden">
+            <span id="firefly-1" class="hidden w-2 h-2 rounded-full bg-limeEco shadow-[0_0_10px_#7ED957] absolute top-14 left-16 animate-firefly"></span>
+            <span id="firefly-2" class="hidden w-1.5 h-1.5 rounded-full bg-amber-300 shadow-[0_0_10px_#FCD34D] absolute top-24 right-16 animate-firefly" style="animation-delay:1.4s"></span>
+            <span id="firefly-3" class="hidden w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_10px_#6EE7B7] absolute bottom-24 left-20 animate-firefly" style="animation-delay:2.6s"></span>
+          </div>
+
+          <div class="relative z-10 flex flex-col items-center justify-end h-full pb-7 pt-10 px-6 text-center select-none">
+            <div id="terrarium-canopy" class="flex items-end justify-center gap-1 transition-all duration-700 mb-1">
+              <span id="terrarium-flora-left" class="text-3xl sm:text-4xl opacity-0 scale-50 transition-all duration-500">🌿</span>
+              <span id="terrarium-centerpiece" class="text-6xl sm:text-7xl drop-shadow-[0_0_24px_rgba(126,217,87,0.65)] transition-all duration-500">🌱</span>
+              <span id="terrarium-flora-right" class="text-3xl sm:text-4xl opacity-0 scale-50 transition-all duration-500">🍄</span>
+            </div>
+            <div id="terrarium-water-ripples" class="hidden w-36 h-3 rounded-full bg-gradient-to-r from-transparent via-cyan-300/45 to-transparent blur-[1px] mb-1"></div>
+            <div class="w-40 sm:w-48 h-9 rounded-full bg-gradient-to-b from-[#2A1B10] via-[#170F09] to-[#080503] border-t border-limeEco/30 shadow-inner flex items-center justify-center">
+              <span id="terrarium-soil-label" class="text-[10px] uppercase tracking-widest text-limeEco/80 font-bold">Stage 1 / 4</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 w-full max-w-[310px] sm:w-[304px] sm:ml-auto sm:-mt-8 z-20">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-sage">Items Sorted (last 7 days)</span>
+            <span id="terrarium-trend" class="text-xs font-bold text-limeEco">0</span>
+          </div>
+          <div class="flex items-end justify-between gap-3">
+            <div>
+              <div id="terrarium-pts-display" class="font-display font-bold text-2xl text-crisp">0 PTS</div>
+              <div id="terrarium-next-line" class="text-[11px] text-sage">Next growth at <span id="terrarium-next-pts">200</span> pts</div>
+            </div>
+            <div class="flex items-end gap-1.5 h-10">
+              <span class="w-2.5 h-4 rounded-sm bg-white/25"></span>
+              <span class="w-2.5 h-6 rounded-sm bg-white/40"></span>
+              <span class="w-2.5 h-10 rounded-sm bg-limeEco shadow-[0_0_12px_rgba(126,217,87,0.7)]"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-1.5 glass-pill px-3 py-2 rounded-full z-20">
+          <span class="text-[10px] uppercase tracking-wider text-sage font-bold px-2">Preview Stage:</span>
+          <button onclick="previewTerrariumStage(1)" id="stage-btn-1" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-limeEco text-obsidian cursor-pointer transition">1. Sprout</button>
+          <button onclick="previewTerrariumStage(2)" id="stage-btn-2" class="px-2.5 py-1 rounded-full text-[11px] font-semibold text-sage hover:text-crisp cursor-pointer transition">2. Ferns</button>
+          <button onclick="previewTerrariumStage(3)" id="stage-btn-3" class="px-2.5 py-1 rounded-full text-[11px] font-semibold text-sage hover:text-crisp cursor-pointer transition">3. Brook</button>
+          <button onclick="previewTerrariumStage(4)" id="stage-btn-4" class="px-2.5 py-1 rounded-full text-[11px] font-semibold text-sage hover:text-crisp cursor-pointer transition">4. Canopy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: AI PHOTO, AR PILE & CAMERA SCANNER -->
+  <section id="scanner" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 relative">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="inline-block px-3.5 py-1 rounded-full glass-pill text-xs font-semibold text-limeEco mb-3">SMART VISION ENGINE</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-crisp tracking-tight">
+          Scan Any Object or Pile, Know How to Dispose
+        </h2>
+        <p class="text-sage text-sm sm:text-base mt-3">
+          Upload a photo, use your live camera, switch to <strong class="text-limeEco">AR Pile Scan</strong> for multiple objects at once, or test with instant presets.
+        </p>
+
+        <div class="mt-6 inline-flex p-1.5 rounded-full glass-pill border border-limeEco/25">
+          <button id="mode-btn-single" onclick="setAiScanMode('single')" class="px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-limeEco text-obsidian transition cursor-pointer">
+            Single Item Scan
+          </button>
+          <button id="mode-btn-pile" onclick="setAiScanMode('pile')" class="px-5 py-2 rounded-full text-xs sm:text-sm font-bold text-sage hover:text-crisp transition cursor-pointer">
+            AR Pile Scan (Multi-Item)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- Left Column: Image Upload, Camera & Presets -->
+        <div class="lg:col-span-6 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+          <div id="drop-zone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" class="relative rounded-2xl border-2 border-dashed border-limeEco/35 bg-black/30 hover:border-limeEco/75 transition min-h-[280px] sm:min-h-[320px] flex flex-col items-center justify-center p-5 text-center overflow-hidden">
+            <img id="preview-image" src="" alt="Scanned waste preview" class="hidden max-h-64 w-auto rounded-xl object-contain shadow-lg z-10" />
+            <div id="ar-overlay-layer" class="hidden absolute inset-0 z-20 pointer-events-auto"></div>
+            <video id="camera-video" autoplay playsinline class="hidden max-h-64 w-full rounded-xl object-cover z-10"></video>
+            <canvas id="camera-canvas" class="hidden"></canvas>
+
+            <div id="laser-overlay" class="hidden absolute inset-0 z-30 bg-limeEco/10 backdrop-blur-[1px] pointer-events-none">
+              <div class="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-limeEco to-transparent shadow-[0_0_20px_#7ED957] animate-scan-laser"></div>
+              <div class="absolute bottom-4 inset-x-0 text-center">
+                <span id="laser-status-text" class="px-4 py-1.5 rounded-full bg-obsidian/90 border border-limeEco/50 text-xs font-semibold text-limeEco tracking-wider uppercase animate-pulse">
+                  Analyzing Material & Disposal Route...
+                </span>
+              </div>
+            </div>
+
+            <div id="upload-placeholder" class="space-y-4 z-10">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-limeEco/15 border border-limeEco/30 flex items-center justify-center text-limeEco">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <div>
+                <p id="dropzone-main-text" class="font-display font-semibold text-lg text-crisp">Drop an item photo here, or browse</p>
+                <p id="dropzone-sub-text" class="text-xs text-sage mt-1">Supports JPG, PNG, WEBP • Instant AI material & disposal guide</p>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <label for="file-input" class="btn-lime px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold cursor-pointer inline-flex items-center gap-2">
+                  <span>Upload Photo</span>
+                </label>
+                <button type="button" id="start-camera-btn" onclick="startCamera()" class="px-5 py-2.5 rounded-full glass-pill text-xs sm:text-sm font-semibold text-crisp hover:border-limeEco/50 hover:text-limeEco transition cursor-pointer inline-flex items-center gap-2">
+                  <span>Use Camera</span>
+                </button>
+              </div>
+            </div>
+
+            <input id="file-input" type="file" accept="image/*" class="hidden" onchange="handleFileSelect(event)" />
+            <input id="camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelect(event)" />
+          </div>
+
+          <div id="camera-controls" class="hidden flex items-center justify-center gap-3">
+            <button type="button" onclick="captureCameraPhoto()" class="btn-lime px-6 py-2.5 rounded-full text-sm font-bold cursor-pointer">
+              Capture Frame
+            </button>
+            <button type="button" onclick="stopCamera()" class="px-5 py-2.5 rounded-full glass-pill text-sm font-semibold text-rose-300 border-rose-400/30 hover:bg-rose-500/10 cursor-pointer">
+              Cancel Camera
+            </button>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-semibold uppercase tracking-wider text-sage">Try Instant Sample Items</span>
+              <button type="button" onclick="resetScanner()" class="text-xs text-limeEco hover:underline cursor-pointer">Reset</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button type="button" onclick="loadSampleItem('plastic_bottle')" class="p-2.5 rounded-2xl bg-white/5 hover:bg-limeEco/15 border border-white/10 hover:border-limeEco/40 text-left transition cursor-pointer group">
+                <div class="text-lg mb-1">🧴</div>
+                <div class="text-xs font-semibold text-crisp group-hover:text-limeEco truncate">PET Bottle</div>
+                <div class="text-[10px] text-sage">Plastic • +25 pts</div>
+              </button>
+              <button type="button" onclick="loadSampleItem('lithium_battery')" class="p-2.5 rounded-2xl bg-white/5 hover:bg-limeEco/15 border border-white/10 hover:border-limeEco/40 text-left transition cursor-pointer group">
+                <div class="text-lg mb-1">🔋</div>
+                <div class="text-xs font-semibold text-crisp group-hover:text-limeEco truncate">Phone Battery</div>
+                <div class="text-[10px] text-sage">E-Waste • +50 pts</div>
+              </button>
+              <button type="button" onclick="loadSampleItem('pizza_box')" class="p-2.5 rounded-2xl bg-white/5 hover:bg-limeEco/15 border border-white/10 hover:border-limeEco/40 text-left transition cursor-pointer group">
+                <div class="text-lg mb-1">🍕</div>
+                <div class="text-xs font-semibold text-crisp group-hover:text-limeEco truncate">Pizza Box</div>
+                <div class="text-[10px] text-sage">Soiled Paper • +15 pts</div>
+              </button>
+              <button type="button" onclick="loadSampleItem('soda_can')" class="p-2.5 rounded-2xl bg-white/5 hover:bg-limeEco/15 border border-white/10 hover:border-limeEco/40 text-left transition cursor-pointer group">
+                <div class="text-lg mb-1">🥤</div>
+                <div class="text-xs font-semibold text-crisp group-hover:text-limeEco truncate">Aluminum Can</div>
+                <div class="text-[10px] text-sage">Metal • +30 pts</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex gap-2 mb-3">
+            <label for="file-input" class="flex-1 text-center btn-lime px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold cursor-pointer">Upload new photo</label>
+            <button type="button" onclick="startCamera()" class="flex-1 px-4 py-2.5 rounded-full glass-pill text-xs sm:text-sm font-semibold text-crisp cursor-pointer">Take new photo</button>
+          </div>
+          <button id="analyze-btn" type="button" onclick="analyzeCurrentImage()" disabled class="w-full py-4 rounded-full font-display font-bold text-base bg-white/10 text-sage cursor-not-allowed transition flex items-center justify-center gap-2.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            <span id="analyze-btn-text">Analyze Item with AI</span>
+          </button>
+        </div>
+
+        <!-- Right Column: AI Diagnosis & AR Pile Breakdown Card -->
+        <div class="lg:col-span-6 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative">
+          <div id="result-idle" class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+            <div class="w-20 h-20 rounded-full bg-limeEco/10 border border-limeEco/25 flex items-center justify-center mb-5 relative">
+              <div class="absolute inset-0 rounded-full bg-limeEco/10 animate-ping"></div>
+              <svg class="w-9 h-9 text-limeEco" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-2xl text-crisp mb-2">Awaiting Botanical Scan</h3>
+            <p class="text-sage text-sm max-w-sm leading-relaxed mb-6">
+              Scan a single item or switch to <strong class="text-limeEco">AR Pile Scan</strong> to detect multiple items at once—complete with step-by-step disposal instructions and EcoPoints.
+            </p>
+            <div class="grid grid-cols-3 gap-3 w-full max-w-md text-left">
+              <div class="p-3 rounded-2xl bg-black/30 border border-white/5">
+                <div class="text-limeEco font-bold text-sm">AR Boxes</div>
+                <div class="text-xs text-sage mt-0.5">Multi-object ID</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-black/30 border border-white/5">
+                <div class="text-limeEco font-bold text-sm">CO₂ Offset</div>
+                <div class="text-xs text-sage mt-0.5">Carbon impact</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-black/30 border border-white/5">
+                <div class="text-limeEco font-bold text-sm">+Points</div>
+                <div class="text-xs text-sage mt-0.5">Grow Terrarium</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="result-content" class="hidden space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-white/10">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span id="res-category-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-limeEco/20 text-limeEco border border-limeEco/40">
+                    Plastic
+                  </span>
+                  <span id="res-recyclability" class="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-crisp">
+                    Recyclable
+                  </span>
+                </div>
+                <h3 id="res-item-name" class="font-display font-bold text-2xl sm:text-3xl text-crisp">
+                  Clear PET Water Bottle
+                </h3>
+              </div>
+
+              <div class="text-right bg-limeEco/15 border border-limeEco/35 rounded-2xl px-4 py-2">
+                <div class="text-[10px] uppercase tracking-wider text-sage font-semibold">Reward</div>
+                <div id="res-points" class="font-display font-bold text-xl text-limeEco">+25 PTS</div>
+              </div>
+            </div>
+
+            <div id="pile-items-container" class="hidden space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase tracking-wider text-limeEco font-bold">Detected Objects in Scene (Tap to inspect)</span>
+                <span id="pile-count-badge" class="text-xs text-sage">3 items found</span>
+              </div>
+              <div id="pile-items-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-2xl bg-black/35 border border-white/5">
+                <div class="text-[11px] text-sage mb-1">AI Confidence</div>
+                <div id="res-confidence" class="font-display font-bold text-lg text-crisp">97%</div>
+                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-1.5">
+                  <div id="res-confidence-bar" class="h-full bg-limeEco rounded-full transition-all duration-700" style="width: 97%"></div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-black/35 border border-white/5">
+                <div class="text-[11px] text-sage mb-1">Disposal Route</div>
+                <div id="res-disposal-route" class="font-display font-bold text-sm sm:text-base text-limeEco">Dry Recycling</div>
+                <div class="text-[10px] text-sage mt-0.5">Recommended stream</div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-black/35 border border-white/5">
+                <div class="text-[11px] text-sage mb-1">CO₂ Saved</div>
+                <div id="res-co2" class="font-display font-bold text-lg text-limeEco">0 g</div>
+                <div class="text-[10px] text-sage mt-0.5">Estimate: mass × factor</div>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="text-xs uppercase tracking-wider text-limeEco font-bold mb-2.5">How & Where to Dispose Responsibly</h4>
+              <ul id="res-steps" class="space-y-2"></ul>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-gradient-to-r from-limeEco/15 to-emerald-900/20 border border-limeEco/25 flex items-start gap-3">
+              <span class="text-lg">💡</span>
+              <div>
+                <div class="text-xs font-bold text-limeEco uppercase tracking-wider">Sustainability Tip</div>
+                <p id="res-ecotip" class="text-xs sm:text-sm text-crisp/90 mt-0.5 leading-relaxed">
+                  Crushing clean plastic bottles flat saves space in the bin and during collection.
+                </p>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-3">
+              <button id="claim-btn" type="button" onclick="claimScanPoints(event)" class="flex-1 btn-lime py-3.5 px-6 rounded-full font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                <span>Claim EcoPoints & Grow Terrarium</span>
+              </button>
+              <a href="#locator" class="py-3.5 px-5 rounded-full glass-pill text-xs sm:text-sm font-semibold text-crisp hover:border-limeEco/50 hover:text-limeEco flex items-center justify-center gap-1.5 transition">
+                <span>Find Drop-Off</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plastic Resin Code Reader (#1 - #7) -->
+      <div class="mt-10 glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-limeEco/15 border border-limeEco/35 text-[11px] font-bold text-limeEco uppercase tracking-wider mb-2">
+              Resin Identification Code Decoder
+            </span>
+            <h3 class="font-display font-bold text-2xl sm:text-3xl text-crisp">
+              Plastic Recycling Symbol Reader (#1 – #7)
+            </h3>
+            <p class="text-xs sm:text-sm text-sage mt-1">
+              Check the triangle number stamped on plastic containers or upload a close-up photo of the symbol.
+            </p>
+          </div>
+          <div class="text-xs text-sage bg-black/35 border border-white/10 px-4 py-2.5 rounded-2xl">
+            Tip: <strong class="text-limeEco">#1 PET</strong> & <strong class="text-limeEco">#2 HDPE</strong> have the highest recovery rates; <strong class="text-limeEco">#5 PP</strong> is increasingly accepted.
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="grid grid-cols-4 gap-2.5" id="resin-buttons-grid"></div>
+
+            <div class="p-4 rounded-2xl bg-black/35 border border-white/10 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-crisp">Have a photo of a recycling stamp?</div>
+                <div class="text-[11px] text-sage">Upload close-up of the bottom symbol</div>
+              </div>
+              <label for="resin-file-input" class="btn-lime px-4 py-2 rounded-full text-xs font-bold cursor-pointer shrink-0">
+                Scan Stamp
+              </label>
+              <input id="resin-file-input" type="file" accept="image/*" class="hidden" onchange="handleResinPhotoUpload(event)" />
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 rounded-3xl bg-black/40 border border-limeEco/25 p-6 sm:p-8 space-y-5" id="resin-detail-card"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: GAMIFIED ECOPOINTS, WEEKLY CHART & ECO-WRAPPED DASHBOARD -->
+  <section id="dashboard" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 relative">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full glass-pill text-xs font-semibold text-limeEco mb-3">PERSONAL ECO TELEMETRY</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-crisp tracking-tight">
+            EcoPoints & Environmental Impact
+          </h2>
+        </div>
+        <button type="button" onclick="openEcoWrappedModal()" class="btn-lime px-6 py-3 rounded-full text-sm font-bold self-start md:self-auto cursor-pointer flex items-center gap-2">
+          <span>Generate Eco-Wrapped Card</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Card 1: Total EcoPoints & Rank Progress (4 cols) -->
+        <div class="lg:col-span-4 glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-40 h-40 bg-limeEco/15 rounded-full blur-2xl pointer-events-none"></div>
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs uppercase tracking-wider text-sage font-semibold">Eco-Guardian Status</span>
+              <span id="rank-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-limeEco/20 text-limeEco border border-limeEco/40">
+                Sprout Tier
+              </span>
+            </div>
+            <div class="flex items-baseline gap-3">
+              <span id="dash-points" class="font-display font-bold text-5xl sm:text-6xl text-crisp">0</span>
+              <span class="text-limeEco font-display font-bold text-lg">PTS</span>
+            </div>
+            <p class="text-xs text-sage mt-2" id="rank-next-text">300 pts away from Forest Guardian rank</p>
+          </div>
+
+          <div class="mt-6 space-y-2">
+            <div class="flex justify-between text-xs font-medium">
+              <span class="text-sage">Terrarium & Rank Progress</span>
+              <span id="rank-percent" class="text-limeEco">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-black/50 border border-white/10 overflow-hidden">
+              <div id="rank-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-limeEco rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 mt-6 pt-5 border-t border-white/10">
+            <div>
+              <div class="text-[11px] text-sage">Items Sorted</div>
+              <div id="dash-items" class="font-display font-bold text-xl text-crisp mt-0.5">0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-sage">CO₂ Offset</div>
+              <div id="dash-co2" class="font-display font-bold text-xl text-limeEco mt-0.5">0 g</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-sage">Streak</div>
+              <div id="dash-streak" class="font-display font-bold text-xl text-crisp mt-0.5">0d</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Weekly Impact Bar Chart (4 cols) -->
+        <div class="lg:col-span-4 glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <div class="text-xs uppercase tracking-wider text-sage font-semibold">Weekly Impact</div>
+              <div class="font-display font-bold text-lg text-crisp mt-0.5">EcoPoints Earned This Week</div>
+            </div>
+            <span id="weekly-trend" class="text-xs font-bold text-limeEco bg-limeEco/15 px-2.5 py-1 rounded-full">0 pts</span>
+          </div>
+          <div class="relative w-full h-44">
+            <canvas id="weekly-impact-chart"></canvas>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 mt-3 pt-3 border-t border-white/10">
+            <div id="badge-first" class="p-2.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-2 opacity-55">
+              <span>🌱</span>
+              <span class="text-xs font-bold text-crisp">First Scan</span>
+            </div>
+            <div id="badge-plastic" class="p-2.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-2 opacity-55">
+              <span>♻️</span>
+              <span class="text-xs font-bold text-crisp">Plastic Pro</span>
+            </div>
+            <div id="badge-ewaste" class="p-2.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-2 opacity-55">
+              <span>⚡</span>
+              <span class="text-xs font-bold text-sage">E-Hero</span>
+            </div>
+            <div id="badge-master" class="p-2.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-2 opacity-55">
+              <span>🌍</span>
+              <span class="text-xs font-bold text-sage">500 PTS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Recent Scan Log (4 cols) -->
+        <div class="lg:col-span-4 glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs uppercase tracking-wider text-sage font-semibold">Recent Scan Log</span>
+              <span class="text-[11px] text-limeEco font-semibold">Live Activity</span>
+            </div>
+            <div id="scan-history-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRAPHS & ENVIRONMENTAL INSIGHTS SECTION -->
+  <section id="graphs-insights" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-white/5 relative">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full glass-pill text-xs font-semibold text-limeEco mb-3" data-i18n="graphs_tag">ENVIRONMENTAL DATA & ANALYTICS</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-crisp tracking-tight" data-i18n="graphs_title">
+            Pollution, Waste & Impact Graphs
+          </h2>
+          <p class="text-sage text-sm sm:text-base mt-2 max-w-2xl" data-i18n="graphs_desc">
+            Explore interactive visualizations comparing air pollution across Bangladesh and the world, urban waste composition, and sustainability trends.
+          </p>
+        </div>
+
+        <div class="inline-flex p-1.5 rounded-full glass-pill border border-limeEco/25 self-start lg:self-auto">
+          <button type="button" id="chart-type-bar" onclick="setChartStyle('bar')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-limeEco text-obsidian transition cursor-pointer">
+            Bar
+          </button>
+          <button type="button" id="chart-type-line" onclick="setChartStyle('line')" class="px-4 py-1.5 rounded-full text-xs font-bold text-sage hover:text-crisp transition cursor-pointer">
+            Line
+          </button>
+          <button type="button" id="chart-type-doughnut" onclick="setChartStyle('doughnut')" class="px-4 py-1.5 rounded-full text-xs font-bold text-sage hover:text-crisp transition cursor-pointer">
+            Doughnut
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+        <button type="button" id="ds-tab-bd_aqi" onclick="selectGraphDataset('bd_aqi')" class="ds-tab p-4 rounded-2xl text-left transition cursor-pointer bg-limeEco/15 border border-limeEco/60">
+          <div class="text-xs font-bold text-limeEco uppercase tracking-wider">Dataset 01</div>
+          <div class="font-display font-bold text-base text-crisp mt-1">Major Cities in Bangladesh</div>
+          <div class="text-xs text-sage mt-0.5">Sample AQI comparison (not live)</div>
+        </button>
+
+        <button type="button" id="ds-tab-world_aqi" onclick="selectGraphDataset('world_aqi')" class="ds-tab p-4 rounded-2xl text-left transition cursor-pointer glass-card">
+          <div class="text-xs font-bold text-sage uppercase tracking-wider">Dataset 02</div>
+          <div class="font-display font-bold text-base text-crisp mt-1">Selected World Cities</div>
+          <div class="text-xs text-sage mt-0.5">Sample AQI comparison (not live)</div>
+        </button>
+
+        <button type="button" id="ds-tab-waste_mix" onclick="selectGraphDataset('waste_mix')" class="ds-tab p-4 rounded-2xl text-left transition cursor-pointer glass-card">
+          <div class="text-xs font-bold text-sage uppercase tracking-wider">Dataset 03</div>
+          <div class="font-display font-bold text-base text-crisp mt-1">BD Waste & Plastic Mix</div>
+          <div class="text-xs text-sage mt-0.5">Urban municipal waste breakdown %</div>
+        </button>
+
+        <button type="button" id="ds-tab-eco_trend" onclick="selectGraphDataset('eco_trend')" class="ds-tab p-4 rounded-2xl text-left transition cursor-pointer glass-card">
+          <div class="text-xs font-bold text-sage uppercase tracking-wider">Dataset 04</div>
+          <div class="font-display font-bold text-base text-crisp mt-1">Your Monthly CO₂ Saved</div>
+          <div class="text-xs text-sage mt-0.5">Computed from your scan history</div>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-8 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <h3 id="active-chart-title" class="font-display font-bold text-xl sm:text-2xl text-crisp">
+                Major Cities in Bangladesh (Sample AQI Index)
+              </h3>
+              <p id="active-chart-subtitle" class="text-xs sm:text-sm text-sage mt-1">
+                Higher AQI values indicate heavier particulate & smoke burden; waste burning worsens urban air quality.
+              </p>
+            </div>
+            <span id="active-chart-unit-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-limeEco/15 text-limeEco border border-limeEco/35">
+              Unit: AQI Score
+            </span>
+          </div>
+
+          <div class="relative w-full h-[320px] sm:h-[360px]">
+            <canvas id="ecoscan-main-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="text-xs uppercase tracking-wider text-limeEco font-bold">Key Insight & Action</div>
+            <h4 id="insight-headline" class="font-display font-bold text-xl text-crisp leading-snug">
+              Open waste burning & dust spike winter AQI in Dhaka & Gazipur.
+            </h4>
+            <p id="insight-body" class="text-xs sm:text-sm text-sage leading-relaxed">
+              Diverting plastics, dry paper, and organic waste into proper collection streams cuts open dumping and trash burning—directly protecting respiratory health across Bangladesh.
+            </p>
+            <div id="insight-metrics-list" class="space-y-2.5 pt-2"></div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-limeEco/10 border border-limeEco/25 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-limeEco">Turn Insights Into Action</div>
+              <div class="text-[11px] text-sage">Scan items to earn EcoPoints</div>
+            </div>
+            <a href="#scanner" class="btn-lime px-4 py-2 rounded-full text-xs font-bold shrink-0">
+              Scan Now
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: QUICK WASTE GUIDE -->
+  <section id="guide" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full glass-pill text-xs font-semibold text-limeEco mb-3">WASTE CLASSIFICATION</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-crisp tracking-tight">
+            Quick Waste Guide
+          </h2>
+          <p class="text-sage text-sm sm:text-base mt-2 max-w-xl">
+            General sorting advice for household waste. Always check local municipal rules and click any card for prep do's & don'ts.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="guide-filter-pills">
+          <button type="button" onclick="filterGuide('all')" data-filter="all" class="guide-pill px-4 py-2 rounded-full text-xs font-semibold bg-limeEco text-obsidian cursor-pointer transition">All (6)</button>
+          <button type="button" onclick="filterGuide('Organic')" data-filter="Organic" class="guide-pill px-4 py-2 rounded-full text-xs font-semibold glass-pill text-sage hover:text-crisp cursor-pointer transition">Organic</button>
+          <button type="button" onclick="filterGuide('Recyclable')" data-filter="Recyclable" class="guide-pill px-4 py-2 rounded-full text-xs font-semibold glass-pill text-sage hover:text-crisp cursor-pointer transition">Recyclable</button>
+          <button type="button" onclick="filterGuide('Special')" data-filter="Special" class="guide-pill px-4 py-2 rounded-full text-xs font-semibold glass-pill text-sage hover:text-crisp cursor-pointer transition">Special / General</button>
+        </div>
+      </div>
+
+      <div id="waste-guide-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: BANGLADESH LOCAL DISPOSAL LOCATOR -->
+  <section id="locator" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="absolute -right-20 -bottom-20 w-72 h-72 bg-limeEco/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 space-y-5">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-limeEco/15 border border-limeEco/30 text-xs font-semibold text-limeEco">
+              BANGLADESH DISPOSAL DIRECTORY
+            </span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-crisp tracking-tight">
+              Find Local Disposal Options
+            </h2>
+            <p class="text-sage text-sm sm:text-base leading-relaxed">
+              Choose your district to explore nearby recycling, scrap, or waste collection points on Google Maps. Community listings are informational—please confirm hours and accepted items before visiting.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+              <div class="relative flex-1">
+                <select id="district-select" onchange="updateLocalCenters()" aria-label="Select Bangladesh District" class="w-full appearance-none bg-moss border border-limeEco/35 rounded-full px-5 py-3.5 pr-10 text-sm font-semibold text-crisp focus:outline-none focus:border-limeEco cursor-pointer">
+                  <option value="Dhaka" selected>Dhaka / ঢাকা</option>
+                  <option value="Chattogram">Chattogram / চট্টগ্রাম</option>
+                  <option value="Sylhet">Sylhet / সিলেট</option>
+                  <option value="Rajshahi">Rajshahi / রাজশাহী</option>
+                  <option value="Khulna">Khulna / খুলনা</option>
+                  <option value="Barishal">Barishal / বরিশাল</option>
+                  <option value="Rangpur">Rangpur / রংপুর</option>
+                  <option value="Mymensingh">Mymensingh / ময়মনসিংহ</option>
+                  <option value="Cumilla">Cumilla / কুমিল্লা</option>
+                  <option value="Gazipur">Gazipur / গাজীপুর</option>
+                  <option value="Narayanganj">Narayanganj / নারায়ণগঞ্জ</option>
+                  <option value="Cox's Bazar">Cox's Bazar / কক্সবাজার</option>
+                </select>
+                <svg class="w-4 h-4 text-limeEco absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </div>
+
+              <a id="maps-search-link" href="https://www.google.com/maps/search/?api=1&query=recycling+waste+collection+center+Dhaka+Bangladesh" target="_blank" rel="noopener noreferrer" class="btn-lime px-6 py-3.5 rounded-full font-semibold text-sm inline-flex items-center justify-center gap-2 shrink-0">
+                <span>Search Map</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 space-y-3" id="local-centers-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: HOW IT WORKS & FAQ -->
+  <section id="how-it-works" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="inline-block px-3.5 py-1 rounded-full glass-pill text-xs font-semibold text-limeEco mb-3">SIMPLE WORKFLOW</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-crisp tracking-tight">
+          Three Steps to Cleaner Disposal
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
+        <div class="glass-card rounded-3xl p-7 relative">
+          <div class="w-11 h-11 rounded-2xl bg-limeEco/15 border border-limeEco/35 flex items-center justify-center font-display font-bold text-limeEco text-lg mb-5">01</div>
+          <h3 class="font-display font-bold text-xl text-crisp mb-2">Scan Single or Pile</h3>
+          <p class="text-sage text-sm leading-relaxed">
+            Upload a photo or snap with your camera in Single Item or AR Pile Scan mode, or decode a plastic resin stamp (#1–#7).
+          </p>
+        </div>
+
+        <div class="glass-card rounded-3xl p-7 relative">
+          <div class="w-11 h-11 rounded-2xl bg-limeEco/15 border border-limeEco/35 flex items-center justify-center font-display font-bold text-limeEco text-lg mb-5">02</div>
+          <h3 class="font-display font-bold text-xl text-crisp mb-2">Identify & Prepare</h3>
+          <p class="text-sage text-sm leading-relaxed">
+            Get instant material classification, rinsing or safety prep steps, CO₂ savings estimates, and local drop-off guidance.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-3xl p-7 relative">
+          <div class="w-11 h-11 rounded-2xl bg-limeEco/15 border border-limeEco/35 flex items-center justify-center font-display font-bold text-limeEco text-lg mb-5">03</div>
+          <h3 class="font-display font-bold text-xl text-crisp mb-2">Earn Points & Grow</h3>
+          <p class="text-sage text-sm leading-relaxed">
+            Claim EcoPoints to evolve your 4-stage terrarium, and export your Eco-Wrapped card.
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-3xl mx-auto">
+        <h3 class="font-display font-bold text-2xl sm:text-3xl text-crisp text-center mb-8">Frequently Asked Questions</h3>
+        <div class="space-y-3" id="faq-accordion">
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
+              <span class="font-semibold text-sm sm:text-base text-crisp">How accurate is the AI waste scanner?</span>
+              <svg class="w-5 h-5 text-limeEco shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <div class="faq-answer hidden px-6 pb-5 text-sm text-sage leading-relaxed border-t border-white/5 pt-3">
+              Clear, well-lit photos of a single item or waste pile yield the highest accuracy. When offline or without an external vision response, EcoScan automatically provides smart fallback sorting guidance so you can still test and earn points smoothly.
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
+              <span class="font-semibold text-sm sm:text-base text-crisp">Are EcoPoints saved in my browser?</span>
+              <svg class="w-5 h-5 text-limeEco shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <div class="faq-answer hidden px-6 pb-5 text-sm text-sage leading-relaxed border-t border-white/5 pt-3">
+              Yes. Your EcoPoints, scan history and CO₂ estimate are saved in your browser (localStorage). If cloud sign-in is available, they also sync across devices. CO₂ figures are estimates: typical item weight × a recycling emissions-savings factor.
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
+              <span class="font-semibold text-sm sm:text-base text-crisp">Why can't greasy pizza boxes go straight into paper recycling?</span>
+              <svg class="w-5 h-5 text-limeEco shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <div class="faq-answer hidden px-6 pb-5 text-sm text-sage leading-relaxed border-t border-white/5 pt-3">
+              Oil and food grease contaminate paper fibers during pulping, ruining entire batches of recycled paper. Tear off the clean top lid for paper recycling and compost or dispose of the greasy bottom half separately.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPONSORSHIP & DIRECT CONTACT SECTION -->
+  <section id="sponsor-contact" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-white/5 relative">
+    <div class="max-w-7xl mx-auto">
+      <div class="max-w-3xl mb-10">
+        <span class="inline-block px-3.5 py-1 rounded-full glass-pill text-xs font-semibold text-limeEco mb-3" data-i18n="sponsor_tag">SPONSORSHIP & DIRECT CONTACT</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-crisp tracking-tight" data-i18n="sponsor_title">
+          Sponsor EcoScan or Send a Direct Message
+        </h2>
+        <p class="text-sage text-sm sm:text-base mt-2" data-i18n="sponsor_desc">
+          Partner with EcoScan for campus sustainability drives, brand sponsorships, or collaborations. Every message sent below routes directly to <span class="text-limeEco font-semibold">22104b4470rumc@gmail.com</span>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 space-y-5">
+          <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs uppercase tracking-wider text-limeEco font-bold">Direct Creator Inbox</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-limeEco/15 text-limeEco border border-limeEco/30">ACTIVE</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-wider text-sage">Recipient Email</div>
+                <div class="font-display font-bold text-sm sm:text-base text-crisp truncate">22104b4470rumc@gmail.com</div>
+              </div>
+              <button type="button" onclick="copyCreatorEmail()" class="px-3.5 py-2 rounded-full bg-limeEco/15 hover:bg-limeEco text-limeEco hover:text-obsidian border border-limeEco/40 text-xs font-bold transition shrink-0 cursor-pointer">
+                Copy
+              </button>
+            </div>
+
+            <div class="space-y-3 pt-1">
+              <div class="text-xs uppercase tracking-wider text-sage font-semibold">Sponsorship Opportunities</div>
+              <div class="p-3.5 rounded-2xl bg-black/30 border border-white/5">
+                <div class="font-display font-bold text-sm text-crisp">Campus & Squad Partner</div>
+                <p class="text-xs text-sage mt-0.5">Co-host university & neighborhood recycling challenges across Bangladesh.</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-black/30 border border-white/5">
+                <div class="font-display font-bold text-sm text-crisp">Brand & Eco-Impact Sponsor</div>
+                <p class="text-xs text-sage mt-0.5">Feature sustainable products, green initiatives, or custom AI waste guides.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8">
+          <form id="direct-email-form" onsubmit="sendDirectEmailToCreator(event)" class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+              <div>
+                <h3 class="font-display font-bold text-xl text-crisp">Direct Message & Sponsorship Bar</h3>
+                <p class="text-xs text-sage">Opens your email client pre-addressed to <strong class="text-limeEco">22104b4470rumc@gmail.com</strong></p>
+              </div>
+              <span class="text-xs px-3 py-1 rounded-full bg-white/5 text-limeEco font-semibold">Instant Mail Dispatch</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="contact-name" class="block text-[11px] uppercase tracking-wider text-sage font-semibold mb-1.5">Your Name / Organization</label>
+                <input id="contact-name" type="text" required placeholder="e.g. Rahim Ahmed / GreenBD" class="w-full bg-black/45 border border-white/15 rounded-2xl px-4 py-3 text-sm text-crisp placeholder-sage focus:outline-none focus:border-limeEco" />
+              </div>
+
+              <div>
+                <label for="contact-topic" class="block text-[11px] uppercase tracking-wider text-sage font-semibold mb-1.5">Inquiry Type</label>
+                <select id="contact-topic" class="w-full bg-moss border border-limeEco/30 rounded-2xl px-4 py-3 text-sm font-medium text-crisp focus:outline-none focus:border-limeEco cursor-pointer">
+                  <option value="Sponsorship Inquiry">Sponsorship Inquiry</option>
+                  <option value="Collaboration / Partnership">Collaboration / Partnership</option>
+                  <option value="General Message / Feedback">General Message / Feedback</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="contact-sender-email" class="block text-[11px] uppercase tracking-wider text-sage font-semibold mb-1.5">Your Reply Email (Optional)</label>
+              <input id="contact-sender-email" type="email" placeholder="you@example.com" class="w-full bg-black/45 border border-white/15 rounded-2xl px-4 py-3 text-sm text-crisp placeholder-sage focus:outline-none focus:border-limeEco" />
+            </div>
+
+            <div>
+              <label for="contact-message-bar" class="block text-[11px] uppercase tracking-wider text-sage font-semibold mb-1.5">Your Message / Sponsorship Details</label>
+              <textarea id="contact-message-bar" rows="4" required placeholder="Write your message or sponsorship proposal here — it will go directly to 22104b4470rumc@gmail.com..." class="w-full bg-black/45 border border-white/15 rounded-2xl px-4 py-3 text-sm text-crisp placeholder-sage focus:outline-none focus:border-limeEco resize-y"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+              <button type="submit" class="btn-lime py-3.5 px-7 rounded-full font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                <span>Send to 22104b4470rumc@gmail.com</span>
+              </button>
+              <button type="button" onclick="copyFormattedMessage()" class="py-3.5 px-5 rounded-full glass-pill text-xs sm:text-sm font-semibold text-crisp hover:border-limeEco/50 hover:text-limeEco transition cursor-pointer">
+                Copy Draft
+              </button>
+            </div>
+
+            <div id="contact-dispatch-status" class="hidden p-3.5 rounded-2xl bg-limeEco/15 border border-limeEco/35 text-xs text-crisp leading-relaxed"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-white/10 bg-black/40 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-limeEco/20 border border-limeEco/40 flex items-center justify-center text-limeEco font-bold text-sm">E</div>
+        <span class="font-display font-bold text-lg text-crisp">Eco<span class="text-limeEco">Scan</span></span>
+        <span class="text-xs text-sage ml-2">Mindful disposal & sustainability guidance.</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-6 text-xs text-sage">
+        <a href="#scanner" class="hover:text-limeEco transition">AI Scanner</a>
+        <a href="#graphs-insights" class="hover:text-limeEco transition">Graphs</a>
+        <a href="#guide" class="hover:text-limeEco transition">Waste Guide</a>
+        <a href="#locator" class="hover:text-limeEco transition">Disposal Locator</a>
+        <a href="#sponsor-contact" class="hover:text-limeEco transition">Contact</a>
+      </div>
+
+      <div class="text-xs text-sage text-center md:text-right">
+        Contact: <span class="text-limeEco">22104b4470rumc@gmail.com</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ECO-WRAPPED STORY CARD MODAL -->
+  <div id="ecowrapped-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-7 relative space-y-5 my-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-limeEco font-bold">Shareable Impact Card</span>
+          <h3 class="font-display font-bold text-xl text-crisp">Your Eco-Wrapped</h3>
+        </div>
+        <button type="button" onclick="closeEcoWrappedModal()" aria-label="Close Eco-Wrapped modal" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-crisp cursor-pointer">✕</button>
+      </div>
+
+      <div id="wrapped-story-card" class="mx-auto w-full max-w-[300px] rounded-[28px] p-6 relative overflow-hidden border border-limeEco/40 shadow-[0_20px_50px_rgba(0,0,0,0.85)]" style="background: radial-gradient(circle at 20% 15%, rgba(126,217,87,0.28), transparent 55%), linear-gradient(165deg, #0E2114 0%, #060D08 100%);">
+        <div class="flex items-center justify-between mb-4">
+          <span class="font-display font-bold text-sm text-crisp flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-limeEco"></span> EcoScan
+          </span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-limeEco px-2.5 py-0.5 rounded-full bg-limeEco/15 border border-limeEco/30">
+            <span id="wrap-year">2026</span> WRAPPED
+          </span>
+        </div>
+
+        <div class="my-3 flex flex-col items-center text-center">
+          <div class="w-24 h-24 rounded-full botanical-orb flex items-center justify-center text-4xl mb-3">
+            🌿
+          </div>
+          <div id="wrap-rank-title" class="font-display font-bold text-xl text-crisp">Sprout Tier</div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 my-4">
+          <div class="p-2.5 rounded-2xl bg-black/45 border border-white/10">
+            <div class="text-[10px] text-sage uppercase">EcoPoints</div>
+            <div id="wrap-points" class="font-display font-bold text-lg text-limeEco mt-0.5">0</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-black/45 border border-white/10">
+            <div class="text-[10px] text-sage uppercase">CO₂ Saved</div>
+            <div id="wrap-co2" class="font-display font-bold text-lg text-crisp mt-0.5">0 g</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-black/45 border border-white/10">
+            <div class="text-[10px] text-sage uppercase">Sorted</div>
+            <div id="wrap-items" class="font-display font-bold text-lg text-crisp mt-0.5">0</div>
+          </div>
+        </div>
+
+        <div class="text-center pt-2 border-t border-white/10">
+          <p class="text-[10px] text-sage">Diverting waste from landfills in Bangladesh</p>
+        </div>
+      </div>
+
+      <canvas id="wrapped-export-canvas" width="720" height="1280" class="hidden"></canvas>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" onclick="downloadEcoWrappedPng()" class="btn-lime py-3 px-4 rounded-full font-display font-bold text-xs sm:text-sm cursor-pointer">
+          Download PNG Card
+        </button>
+        <button type="button" onclick="copyEcoWrappedText()" class="py-3 px-4 rounded-full glass-pill font-semibold text-xs sm:text-sm text-crisp hover:border-limeEco/50 hover:text-limeEco transition cursor-pointer">
+          Copy Share Text
+        </button>
+      </div>
+    </div>
+  </div>
+
+  
+  <script>
+    // ==========================================
+    // 0. SHARED HELPERS
+    // ==========================================
+    const STORAGE_KEY = 'ecoscan_state_v6';
+    const STATE_VERSION = 2;
+    const $ = (id) => document.getElementById(id);
+    const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+    const r3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
+    const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    // One format for CO2 everywhere: grams below 1 kg, kilograms from 1 kg.
+    function fmtCo2(kg) {
+      kg = Number(kg) || 0;
+      if (kg <= 0) return '0 g';
+      const g = Math.round(kg * 1000);
+      if (g < 1000) return Math.max(1, g) + ' g';
+      return kg.toFixed(2) + ' kg';
+    }
+    const pad2 = (n) => String(n).padStart(2, '0');
+    function dayKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+    function monthKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+    function timeAgo(ts) {
+      const m = Math.floor((Date.now() - ts) / 60000);
+      if (m < 1) return 'Just now';
+      if (m < 60) return m + 'm ago';
+      const h = Math.floor(m / 60);
+      if (h < 24) return h + 'h ago';
+      return Math.floor(h / 24) + 'd ago';
+    }
+
+    // ==========================================
+    // 0B. SINGLE SOURCE OF TRUTH: POINTS & CO2
+    // ==========================================
+    // CO2 saved (kg) = typical item mass (kg) x savings factor (kg CO2e saved per kg of material
+    // recycled / composted instead of landfilled or made from virgin material).
+    // The factors are rounded, conservative life-cycle averages, so every CO2 figure in the app
+    // is an ESTIMATE. Edit factors here and every screen, chart and export updates together.
+    const CAT = {
+      'Plastic': { pts: 25, f: 1.5, m: 0.025, action: 'Recycle', color: 'emerald', route: 'Dry Recycling', rec: 'Recyclable • Rinse First',
+        steps: ['Empty it and rinse out any residue.', 'Remove labels or caps if you can.', 'Put it in dry recycling or give it to a collector.'],
+        tip: 'Clean, dry plastic has the best chance of being recycled.' },
+      'Paper & Cardboard': { pts: 20, f: 0.9, m: 0.12, action: 'Recycle', color: 'emerald', route: 'Dry Recycling', rec: 'Recyclable • Keep Dry',
+        steps: ['Remove tape, plastic and food residue.', 'Flatten boxes.', 'Keep it dry and give it to a paper collector.'],
+        tip: 'Wet or greasy paper cannot be recycled, so keep it dry.' },
+      'Glass': { pts: 30, f: 0.3, m: 0.35, action: 'Recycle', color: 'emerald', route: 'Glass Recycling', rec: 'Recyclable • Handle Carefully',
+        steps: ['Empty and rinse the glass.', 'Do not break it; wrap broken pieces in paper.', 'Give it to a glass collector (bhangari) or recycling point.'],
+        tip: 'Glass can be recycled again and again without losing quality.' },
+      'Metal': { pts: 30, f: 9, m: 0.015, action: 'Recycle', color: 'emerald', route: 'Metal Recovery', rec: 'Recyclable • Rinse First',
+        steps: ['Empty and rinse it.', 'Crush cans to save space.', 'Give it to a scrap collector or recycling bin.'],
+        tip: 'Metal sells well to scrap collectors and saves a large amount of energy when recycled.' },
+      'Organic': { pts: 20, f: 0.3, m: 0.25, action: 'Compost', color: 'amber', route: 'Compost / Organic Bin', rec: 'Compostable',
+        steps: ['Separate it from plastic or packaging.', 'Put it in the wet or organic bin, or a compost pile.', 'Never mix food waste with dry recyclables.'],
+        tip: 'Composting food scraps avoids methane that forms when food rots in landfill.' },
+      'E-Waste': { pts: 50, f: 2, m: 0.15, action: 'Hazardous', color: 'crimson', route: 'E-Waste Drop-off', rec: 'Hazardous • Do Not Bin',
+        steps: ['Do not put it in the normal bin.', 'Remove batteries if you can and wipe personal data.', 'Hand it to an e-waste collector or electronics repair shop.'],
+        tip: 'Electronics hold metals that can be recovered and toxins that must stay out of landfill.' },
+      'Hazardous': { pts: 40, f: 0, m: 0.1, action: 'Hazardous', color: 'crimson', route: 'Hazardous Waste Drop-off', rec: 'Hazardous • Keep Separate',
+        steps: ['Do not put it in the normal bin or burn it.', 'Keep it in its original sealed container if possible.', 'Ask your city corporation or a specialist collector where to hand it in.'],
+        tip: 'Hazardous waste can leak toxins into soil and water, so keep it away from regular bins.' },
+      'General Waste': { pts: 10, f: 0, m: 0.1, action: 'Landfill', color: 'slate', route: 'General Waste Bin', rec: 'Check Local Rules',
+        steps: ['Check if it can be reused or donated.', 'If not, place it in the general waste bin.', 'Keep it away from drains and open land.'],
+        tip: 'Reuse comes before recycling: the best waste is the waste you never throw away.' }
+    };
+
+    function co2For(cat, massKg) {
+      const c = CAT[cat] || CAT['General Waste'];
+      const m = Number(massKg) > 0 ? Number(massKg) : c.m;
+      return r3(m * c.f);
+    }
+
+    function normalizeCategory(str) {
+      const s = String(str || '').toLowerCase();
+      if (/e-?waste|electronic|batter/.test(s)) return 'E-Waste';
+      if (/hazard|chemical|toxic/.test(s)) return 'Hazardous';
+      if (/plastic|polythene|pet\b|hdpe/.test(s)) return 'Plastic';
+      if (/paper|card/.test(s)) return 'Paper & Cardboard';
+      if (/metal|alumin|steel|\btin\b|\bcan\b/.test(s)) return 'Metal';
+      if (/glass/.test(s)) return 'Glass';
+      if (/organic|food|compost|bio/.test(s)) return 'Organic';
+      return 'General Waste';
+    }
+
+    function cleanSteps(arr, fallback) {
+      const out = (Array.isArray(arr) ? arr : []).map(x => String(x || '').trim().slice(0, 220)).filter(Boolean).slice(0, 5);
+      return out.length ? out : fallback;
+    }
+
+    // A single item. Points and CO2 always come from the table above.
+    function makeSingle(cat, name, conf, extra) {
+      const c = CAT[cat] || CAT['General Waste'];
+      const e = extra || {};
+      return {
+        itemName: String(name || 'Identified Item').slice(0, 80),
+        category: cat in CAT ? cat : 'General Waste',
+        recyclability: String(e.rec || c.rec).slice(0, 60),
+        disposalRoute: String(e.route || c.route).slice(0, 60),
+        confidence: clamp(Math.round(Number(conf) || 0), 0, 100),
+        disposalSteps: cleanSteps(e.steps, c.steps),
+        ecoTip: String(e.tip || c.tip).slice(0, 300),
+        pointsEarned: e.pts != null ? Math.max(0, Math.round(e.pts)) : c.pts,
+        co2SavedKg: co2For(cat, e.mass),
+        itemCount: 1,
+        cats: [cat in CAT ? cat : 'General Waste']
+      };
+    }
+
+    // A pile. Every total is the exact sum of its objects, so the list and the totals always agree.
+    function makePileResult(objs, extra) {
+      const e = extra || {};
+      const detected = objs.map(o => {
+        const cat = o.category in CAT ? o.category : 'General Waste';
+        const c = CAT[cat];
+        return {
+          label: String(o.label || cat).slice(0, 40), category: cat, action: c.action, colorType: c.color,
+          pts: c.pts, co2: co2For(cat, o.mass), box_2d: o.box, tip: String(o.tip || c.steps[0]).slice(0, 200), conf: o.conf
+        };
+      });
+      const n = detected.length;
+      const cnt = (a) => detected.filter(d => d.action === a).length;
+      const parts = [];
+      if (cnt('Recycle')) parts.push(cnt('Recycle') + ' Recyclable');
+      if (cnt('Compost')) parts.push(cnt('Compost') + ' Compostable');
+      if (cnt('Hazardous')) parts.push(cnt('Hazardous') + ' Hazardous');
+      if (cnt('Landfill')) parts.push(cnt('Landfill') + ' General');
+      const cats = Array.from(new Set(detected.map(d => d.category)));
+      const routes = Array.from(new Set(cats.map(k => CAT[k].route)));
+      const confs = detected.map(d => Number(d.conf)).filter(Number.isFinite);
+      const conf = Number.isFinite(Number(e.conf)) ? Number(e.conf) : (confs.length ? confs.reduce((a, b) => a + b, 0) / confs.length : 0);
+      const hasHaz = detected.some(d => d.action === 'Hazardous');
+      return {
+        itemName: e.name || ('Waste pile (' + n + ' item' + (n === 1 ? '' : 's') + ')'),
+        category: 'AR Pile Scan',
+        recyclability: parts.join(' • ') || 'Check Local Rules',
+        disposalRoute: routes.length > 1 ? 'Split Streams' : routes[0],
+        confidence: clamp(Math.round(conf), 0, 100),
+        disposalSteps: cleanSteps(e.steps, cats.map(k => k + ': ' + CAT[k].steps[0]).slice(0, 5)),
+        ecoTip: String(e.tip || (hasHaz
+          ? 'Keep hazardous items such as batteries away from clean recyclables so they cannot leak or start a fire.'
+          : 'Sorting mixed waste at the source keeps recyclables clean enough to be recycled.')).slice(0, 300),
+        pointsEarned: detected.reduce((a, d) => a + d.pts, 0),
+        co2SavedKg: r3(detected.reduce((a, d) => a + d.co2, 0)),
+        itemCount: n,
+        cats: cats,
+        detectedObjects: detected
+      };
+    }
+
+    // ==========================================
+    // 1. SAFE STATE MANAGEMENT & PERSISTENCE
+    // ==========================================
+    const DEFAULT_STATE = {
+      v: STATE_VERSION,
+      points: 0,
+      itemsCount: 0,
+      co2Saved: 0,
+      name: '',
+      lang: 'en',
+      userUni: 'BUET',
+      userArea: 'Dhanmondi',
+      badges: {},
+      daily: {},
+      monthly: {},
+      history: []
+    };
+
+    function sanitizeHistory(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr.slice(0, 100).filter(h => h && typeof h === 'object').map(h => {
+        const category = h.category === 'AR Pile Scan' ? 'AR Pile Scan' : normalizeCategory(h.category);
+        const cats = Array.isArray(h.cats) && h.cats.length ? h.cats.map(c => normalizeCategory(c)).slice(0, 8) : [category === 'AR Pile Scan' ? 'General Waste' : category];
+        return {
+          name: String(h.name || 'Item').slice(0, 80),
+          category: category,
+          cats: cats,
+          points: Math.max(0, Math.round(Number(h.points) || 0)),
+          co2: Number.isFinite(Number(h.co2)) && h.co2 !== null ? Math.max(0, r3(h.co2)) : co2For(category === 'AR Pile Scan' ? cats[0] : category),
+          items: Math.max(1, Math.round(Number(h.items) || 1)),
+          time: String(h.time || ''),
+          ts: Number.isFinite(Number(h.ts)) ? Number(h.ts) : 0
+        };
+      });
+    }
+
+    function sanitizeBucket(obj, keyRe, keepLast) {
+      const out = {};
+      if (obj && typeof obj === 'object') {
+        Object.keys(obj).filter(k => keyRe.test(k)).sort().slice(-keepLast).forEach(k => {
+          const b = obj[k] || {};
+          out[k] = { co2: Math.max(0, r3(b.co2)), points: Math.max(0, Math.round(Number(b.points) || 0)), items: Math.max(0, Math.round(Number(b.items) || 0)) };
+        });
+      }
+      return out;
+    }
+
+    function rebuildBuckets(st) {
+      st.daily = {}; st.monthly = {};
+      st.history.forEach(h => {
+        if (!h.ts) return;
+        const dk = dayKey(h.ts), mk = monthKey(h.ts);
+        const d = st.daily[dk] || (st.daily[dk] = { co2: 0, points: 0, items: 0 });
+        const m = st.monthly[mk] || (st.monthly[mk] = { co2: 0, points: 0, items: 0 });
+        [d, m].forEach(b => { b.co2 = r3(b.co2 + h.co2); b.points += h.points; b.items += h.items; });
+      });
+    }
+
+    function deriveBadges(st) {
+      const b = Object.assign({}, st.badges || {});
+      if (st.itemsCount > 0) b.first = true;
+      if (st.points >= 500) b.master = true;
+      st.history.forEach(h => {
+        const cats = (h.cats && h.cats.length) ? h.cats : [h.category];
+        if (cats.indexOf('Plastic') !== -1) b.plastic = true;
+        if (cats.indexOf('E-Waste') !== -1) b.ewaste = true;
+      });
+      return b;
+    }
+
+    function sanitizeState(p) {
+      p = p && typeof p === 'object' ? p : {};
+      const st = {
+        v: STATE_VERSION,
+        points: Math.max(0, Math.round(Number(p.points) || 0)),
+        itemsCount: Math.max(0, Math.round(Number(p.itemsCount) || 0)),
+        co2Saved: Math.max(0, r3(p.co2Saved)),
+        lang: p.lang === 'bn' ? 'bn' : 'en',
+        userUni: String(p.userUni || DEFAULT_STATE.userUni).slice(0, 60),
+        userArea: String(p.userArea || DEFAULT_STATE.userArea).slice(0, 60),
+        name: String(p.name || '').slice(0, 40),
+        badges: (p.badges && typeof p.badges === 'object') ? p.badges : {},
+        history: sanitizeHistory(p.history)
+      };
+      if (Number(p.v) >= STATE_VERSION) {
+        st.daily = sanitizeBucket(p.daily, /^\d{4}-\d{2}-\d{2}$/, 60);
+        st.monthly = sanitizeBucket(p.monthly, /^\d{4}-\d{2}$/, 24);
+      } else {
+        // One-time migration: older versions used inflated CO2 values. Recompute from the saved history.
+        rebuildBuckets(st);
+        st.co2Saved = r3(st.history.reduce((a, h) => a + h.co2, 0));
+        if (st.itemsCount < st.history.reduce((a, h) => a + h.items, 0)) st.itemsCount = st.history.reduce((a, h) => a + h.items, 0);
+      }
+      st.badges = deriveBadges(st);
+      return st;
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return sanitizeState(DEFAULT_STATE);
+        return sanitizeState(JSON.parse(raw));
+      } catch (err) {
+        return sanitizeState(DEFAULT_STATE);
+      }
+    }
+
+    let appState = loadSavedState();
+    let currentImageBase64 = null;
+    let currentMimeType = 'image/jpeg';
+    let currentScanResult = null;
+    let currentAiScanType = 'single'; // 'single' | 'pile'
+    let currentSample = null;         // { kind: 'single' | 'pile', key } when a built-in sample is loaded
+    let currentImageId = 0;           // changes whenever a NEW photo is loaded
+    let claimedImageId = -1;          // photo whose points were already claimed (one claim per photo)
+    let scanToken = 0;                // invalidates stale async scan results
+    let activeCameraStream = null;
+    let currentLeaderboardTab = 'universities';
+    let currentGuideCategory = 'all';
+    let lastVoiceReplyText = '';
+    let speechRecognitionInstance = null;
+    let isListeningVoice = false;
+
+    let ecoChartInstance = null;
+    let weeklyChartInstance = null;
+    let currentGraphDatasetKey = 'bd_aqi';
+    let currentChartStyle = 'bar';
+
+    function persistLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (err) { /* quota / private mode */ }
+    }
+
+    function saveState() {
+      persistLocal();
+      cloudSave();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderDashboard();
+      updateTerrariumByPoints();
+      renderWeeklyImpactChart();
+      renderMainEcoChart();
+    }
+
+    // ==========================================
+    // 2. BILINGUAL DICTIONARY (EN / বাংলা)
+    // ==========================================
+    const TRANSLATIONS = {
+      en: {
+        nav_scan: 'AI Scanner',
+        nav_rewards: 'EcoImpact',
+        nav_graphs: 'Graphs & Insights',
+        nav_squads: 'Squads',
+        nav_sponsor: 'Sponsor & Contact',
+        voice_fab: 'Ask EcoVoice (EN/বাংলা)',
+        hero_badge: 'AI Vision for Mindful Waste Disposal',
+        hero_title_1: 'Eco Intelligence',
+        hero_title_2: 'That Powers Clean',
+        hero_title_3: 'Disposal Futures',
+        hero_subtitle: 'Scan single items or entire waste piles with AR detection, decode plastic resin numbers, track your EcoPoints, and grow your living botanical terrarium with every scan.',
+        hero_cta_scan: 'Start Scanning Now',
+        hero_cta_wrapped: 'Eco-Wrapped',
+        stat_accuracy: 'Plastic Resin Codes Decoded',
+        stat_districts: 'BD Districts in Directory',
+        stat_co2: 'Your CO₂ Offset Saved (est.)',
+        graphs_tag: 'ENVIRONMENTAL DATA & ANALYTICS',
+        graphs_title: 'Pollution, Waste & Impact Graphs',
+        graphs_desc: 'Explore interactive visualizations comparing air pollution across Bangladesh and the world, urban waste composition, and sustainability trends.',
+        sponsor_tag: 'SPONSORSHIP & DIRECT CONTACT',
+        sponsor_title: 'Sponsor EcoScan or Send a Direct Message',
+        sponsor_desc: 'Partner with EcoScan for campus sustainability drives, brand sponsorships, or collaborations. Every message sent below routes directly to 22104b4470rumc@gmail.com.'
+      },
+      bn: {
+        nav_scan: 'এআই স্ক্যানার',
+        nav_rewards: 'ইকো-ইমপ্যাক্ট',
+        nav_graphs: 'গ্রাফ ও তথ্য',
+        nav_squads: 'স্কোয়াড লিডারবোর্ড',
+        nav_sponsor: 'স্পনসর ও যোগাযোগ',
+        voice_fab: 'ভয়েস অ্যাসিস্ট্যান্ট (বাংলা)',
+        hero_badge: 'সচেতন বর্জ্য ব্যবস্থাপনার এআই প্রযুক্তি',
+        hero_title_1: 'পরিবেশবান্ধব এআই',
+        hero_title_2: 'যা গড়বে পরিচ্ছন্ন',
+        hero_title_3: 'আগামীর বাংলাদেশ',
+        hero_subtitle: 'একটি বস্তু বা পুরো বর্জ্যের স্তূপ স্ক্যান করুন এআর প্রযুক্তিতে, প্লাস্টিক রেজিন কোড জানুন, ইকো-পয়েন্ট অর্জন করুন এবং আপনার জীবন্ত টেরারিয়াম বড় করুন।',
+        hero_cta_scan: 'এখনই স্ক্যান করুন',
+        hero_cta_wrapped: 'ইকো-র‍্যাপড',
+        stat_accuracy: 'প্লাস্টিক রেজিন কোড',
+        stat_districts: 'ডিরেক্টরিতে বাংলাদেশের জেলা',
+        stat_co2: 'আপনার কার্বন সাশ্রয় (আনুমানিক)',
+        graphs_tag: 'পরিবেশগত তথ্য ও বিশ্লেষণ',
+        graphs_title: 'দূষণ, বর্জ্য ও প্রভাবের গ্রাফসমূহ',
+        graphs_desc: 'বাংলাদেশ ও বিশ্বের দূষিত শহর, বর্জ্যের ধরন এবং পরিবেশগত প্রভাবের ইন্টারেক্টিভ গ্রাফ দেখুন।',
+        sponsor_tag: 'স্পনসরশিপ ও সরাসরি যোগাযোগ',
+        sponsor_title: 'ইকোস্ক্যান স্পনসর করুন বা সরাসরি বার্তা পাঠান',
+        sponsor_desc: 'স্পনসরশিপ বা যেকোনো বার্তা সরাসরি 22104b4470rumc@gmail.com ঠিকানায় পাঠান।'
+      }
+    };
+
+    function applyLanguage(lang) {
+      appState.lang = lang === 'bn' ? 'bn' : 'en';
+      document.documentElement.lang = appState.lang;
+      const dict = TRANSLATIONS[appState.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      const toggleBtn = document.getElementById('lang-toggle');
+      if (toggleBtn) toggleBtn.textContent = appState.lang === 'en' ? 'বাংলা' : 'EN';
+    }
+
+    function toggleLanguage() {
+      const next = appState.lang === 'en' ? 'bn' : 'en';
+      applyLanguage(next);
+      saveState();
+      showToast(next === 'bn' ? 'ভাষা বাংলায় পরিবর্তিত হয়েছে' : 'Switched interface to English');
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // ==========================================
+    // 3. TOAST & PARTICLE EFFECTS
+    // ==========================================
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'glass-pill px-4 py-3 rounded-2xl border border-limeEco/45 text-xs sm:text-sm font-medium text-crisp shadow-2xl flex items-center gap-2.5 pointer-events-auto transition-all duration-300';
+      const dot = document.createElement('span');
+      dot.className = 'w-2 h-2 rounded-full bg-limeEco shrink-0';
+      const txt = document.createElement('span');
+      txt.textContent = String(message);
+      toast.appendChild(dot);
+      toast.appendChild(txt);
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function spawnConfetti(x, y) {
+      const cx = typeof x === 'number' && x > 0 ? x : window.innerWidth / 2;
+      const cy = typeof y === 'number' && y > 0 ? y : window.innerHeight / 2;
+      const colors = ['#7ED957', '#A3E635', '#34D399', '#F4FBF6'];
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement('span');
+        p.className = 'eco-particle';
+        const angle = (Math.PI * 2 * i) / 18;
+        const dist = 55 + Math.random() * 85;
+        p.style.left = `${cx}px`;
+        p.style.top = `${cy}px`;
+        p.style.width = '7px';
+        p.style.height = '7px';
+        p.style.backgroundColor = colors[i % colors.length];
+        p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1000);
+      }
+    }
+
+    // ==========================================
+    // 4. 4-STAGE LIVING ECO-TERRARIUM ORB
+    // ==========================================
+    const TERRARIUM_STAGES = {
+      1: {
+        pill: 'Stage 1 • Sprout',
+        desc: 'Seedling sprout thriving in rich dark soil. Earn points to grow ferns, mushrooms & fireflies.',
+        floraLeft: '',
+        centerpiece: '🌱',
+        floraRight: '',
+        water: false,
+        fireflies: false,
+        nextPts: 200
+      },
+      2: {
+        pill: 'Stage 2 • Lush Ferns',
+        desc: 'Vibrant botanical ferns unfurl alongside your sprout as your recycling streak builds.',
+        floraLeft: '🌿',
+        centerpiece: '🪴',
+        floraRight: '🌿',
+        water: false,
+        fireflies: false,
+        nextPts: 350
+      },
+      3: {
+        pill: 'Stage 3 • Brook & Flora',
+        desc: 'Crystal brook ripples beneath glowing mushrooms and lush greenery.',
+        floraLeft: '🌿',
+        centerpiece: '🌺',
+        floraRight: '🍄',
+        water: true,
+        fireflies: false,
+        nextPts: 500
+      },
+      4: {
+        pill: 'Stage 4 • Firefly Canopy',
+        desc: 'Full bioluminescent forest canopy alive with glowing fireflies and clean-air energy!',
+        floraLeft: '🌳',
+        centerpiece: '🌿',
+        floraRight: '✨',
+        water: true,
+        fireflies: true,
+        nextPts: 1000
+      }
+    };
+
+    function applyTerrariumVisual(stageNum) {
+      const cfg = TERRARIUM_STAGES[stageNum] || TERRARIUM_STAGES[1];
+      document.getElementById('terrarium-stage-pill').textContent = cfg.pill;
+      document.getElementById('terrarium-stage-desc').textContent = cfg.desc;
+      document.getElementById('terrarium-soil-label').textContent = `Stage ${stageNum} / 4`;
+      document.getElementById('terrarium-pts-display').textContent = `${appState.points} PTS`;
+      const realStage = computeTerrariumStageFromPoints(appState.points);
+      const nextLine = document.getElementById('terrarium-next-line');
+      if (realStage >= 4) nextLine.textContent = 'Final growth stage reached';
+      else nextLine.innerHTML = 'Next growth at <span id="terrarium-next-pts">' + TERRARIUM_STAGES[realStage].nextPts + '</span> pts';
+
+      const leftEl = document.getElementById('terrarium-flora-left');
+      const centerEl = document.getElementById('terrarium-centerpiece');
+      const rightEl = document.getElementById('terrarium-flora-right');
+      const waterEl = document.getElementById('terrarium-water-ripples');
+
+      centerEl.textContent = cfg.centerpiece;
+
+      if (cfg.floraLeft) {
+        leftEl.textContent = cfg.floraLeft;
+        leftEl.classList.remove('opacity-0', 'scale-50');
+        leftEl.classList.add('opacity-100', 'scale-100');
+      } else {
+        leftEl.classList.remove('opacity-100', 'scale-100');
+        leftEl.classList.add('opacity-0', 'scale-50');
+      }
+
+      if (cfg.floraRight) {
+        rightEl.textContent = cfg.floraRight;
+        rightEl.classList.remove('opacity-0', 'scale-50');
+        rightEl.classList.add('opacity-100', 'scale-100');
+      } else {
+        rightEl.classList.remove('opacity-100', 'scale-100');
+        rightEl.classList.add('opacity-0', 'scale-50');
+      }
+
+      waterEl.classList.toggle('hidden', !cfg.water);
+      ['firefly-1', 'firefly-2', 'firefly-3'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', !cfg.fireflies);
+      });
+
+      [1, 2, 3, 4].forEach(num => {
+        const btn = document.getElementById(`stage-btn-${num}`);
+        if (!btn) return;
+        if (num === stageNum) {
+          btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-limeEco text-obsidian cursor-pointer transition';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold text-sage hover:text-crisp cursor-pointer transition';
+        }
+      });
+    }
+
+    function computeTerrariumStageFromPoints(pts) {
+      if (pts >= 500) return 4;
+      if (pts >= 350) return 3;
+      if (pts >= 200) return 2;
+      return 1;
+    }
+
+    function updateTerrariumByPoints() {
+      applyTerrariumVisual(computeTerrariumStageFromPoints(appState.points));
+    }
+
+    function previewTerrariumStage(stageNum) {
+      applyTerrariumVisual(stageNum);
+      showToast(`Previewing ${TERRARIUM_STAGES[stageNum].pill}`);
+    }
+
+    // ==========================================
+    // 5. AI PHOTO, AR PILE & CAMERA SCANNER
+    // ==========================================
+    const SAMPLE_DATA = {
+      plastic_bottle: {
+        itemName: 'PET Clear Water Bottle (500ml)',
+        category: 'Plastic',
+        recyclability: 'Widely Recyclable',
+        disposalRoute: 'Dry Recycling',
+        confidence: 98,
+        disposalSteps: [
+          'Empty any remaining liquid and rinse lightly with water.',
+          'Crush the bottle flat and screw the cap back on so caps don’t get lost.',
+          'Place in a dry recycling bin or hand over to a local plastic collector.'
+        ],
+        ecoTip: 'PET #1 plastic is widely recyclable and can be remade into polyester fiber and new packaging.',
+        pointsEarned: 25,
+        co2SavedKg: 0.35,
+        svgIllustration: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300"><rect width="300" height="300" fill="#0B160E"/><rect x="128" y="42" width="44" height="22" rx="6" fill="#38BDF8"/><path d="M124 64h52l14 34v136c0 14-12 24-26 24h-28c-14 0-26-10-26-24V98l14-34z" fill="#7DD3FC" fill-opacity="0.35" stroke="#7ED957" stroke-width="4"/><rect x="110" y="135" width="80" height="45" fill="#7ED957" fill-opacity="0.8"/><text x="150" y="163" font-family="sans-serif" font-size="14" font-weight="bold" fill="#060D08" text-anchor="middle">PET #1</text></svg>`
+      },
+      lithium_battery: {
+        itemName: 'Lithium-Ion Smartphone Battery',
+        category: 'E-Waste & Batteries',
+        recyclability: 'Hazardous • Special E-Waste',
+        disposalRoute: 'E-Waste Booth',
+        confidence: 99,
+        disposalSteps: [
+          'NEVER throw into regular household trash or burn—risk of fire & toxic leakage.',
+          'Tape the metallic battery terminals with non-conductive electrical tape.',
+          'Drop off at a designated e-waste collection booth or electronics drop point.'
+        ],
+        ecoTip: 'Recycling one lithium battery recovers cobalt and nickel while preventing heavy-metal groundwater pollution.',
+        pointsEarned: 50,
+        co2SavedKg: 1.2,
+        svgIllustration: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300"><rect width="300" height="300" fill="#0B160E"/><rect x="132" y="45" width="36" height="14" rx="4" fill="#9CAFA3"/><rect x="100" y="59" width="100" height="185" rx="16" fill="#102015" stroke="#FBBF24" stroke-width="4"/><path d="M158 105l-26 48h22l-8 44 30-52h-22l4-40z" fill="#FBBF24"/></svg>`
+      },
+      pizza_box: {
+        itemName: 'Grease-Soiled Cardboard Pizza Box',
+        category: 'Paper & Cardboard',
+        recyclability: 'Lid Recyclable • Base Compost/General',
+        disposalRoute: 'Split: Recycle Lid / Compost Base',
+        confidence: 95,
+        disposalSteps: [
+          'Tear off the clean top lid if free of grease—recycle it with clean cardboard.',
+          'Remove any leftover food crusts or wax paper liners.',
+          'Compost the grease-stained bottom or place in general waste.'
+        ],
+        ecoTip: 'Grease and cooking oil interfere with paper fiber pulping; separating clean lids keeps recycling streams pure.',
+        pointsEarned: 15,
+        co2SavedKg: 0.22,
+        svgIllustration: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300"><rect width="300" height="300" fill="#0B160E"/><polygon points="60,130 150,80 240,130 150,180" fill="#D97706" fill-opacity="0.35" stroke="#FBBF24" stroke-width="3"/><polygon points="60,130 150,180 150,235 60,185" fill="#92400E" fill-opacity="0.65" stroke="#FBBF24" stroke-width="3"/><polygon points="240,130 150,180 150,235 240,185" fill="#78350F" fill-opacity="0.75" stroke="#FBBF24" stroke-width="3"/><circle cx="150" cy="130" r="24" fill="#F59E0B" fill-opacity="0.45"/></svg>`
+      },
+      soda_can: {
+        itemName: 'Aluminum Beverage Can (330ml)',
+        category: 'Metal & Glass',
+        recyclability: 'Infinitely Recyclable',
+        disposalRoute: 'Metal Recovery',
+        confidence: 97,
+        disposalSteps: [
+          'Pour out remaining drink and give a quick rinse to avoid attracting pests.',
+          'Leave the pull-tab attached so small metal pieces are not lost during sorting.',
+          'Place in a metal recycling bin or collection hub.'
+        ],
+        ecoTip: 'Recycling aluminum uses 95% less energy than producing new metal from raw bauxite ore.',
+        pointsEarned: 30,
+        co2SavedKg: 0.65,
+        svgIllustration: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300"><rect width="300" height="300" fill="#0B160E"/><rect x="105" y="65" width="90" height="170" rx="18" fill="#1E293B" stroke="#7ED957" stroke-width="4"/><ellipse cx="150" cy="68" rx="42" ry="10" fill="#94A3B8"/><text x="150" y="156" font-family="sans-serif" font-size="16" font-weight="bold" fill="#7ED957" text-anchor="middle">ALU 41</text></svg>`
+      }
+    };
+
+    const SAMPLE_PILE_SCENE = {
+      itemName: 'Multi-Item Desk Waste Pile (3 Objects)',
+      confidence: 96,
+      ecoTip: 'Sorting multi-item waste at the source prevents hazardous battery leakage from contaminating clean PET plastic and aluminum.',
+      disposalSteps: [
+        'Separate the Lithium Battery immediately and tape its terminals for e-waste drop-off.',
+        'Rinse and flatten the PET Water Bottle and Aluminum Can for dry recycling.',
+        'Keep dry recyclables in a separate bag from organic kitchen waste.'
+      ],
+      // Points and CO2 are computed from the shared table (see makePileResult), never typed in here.
+      objects: [
+        { label: 'PET Water Bottle', category: 'Plastic', mass: 0.025, box: [180, 80, 820, 340], tip: 'Rinse, crush flat & keep cap on before dry recycling.' },
+        { label: 'Aluminum Can', category: 'Metal', mass: 0.015, box: [360, 380, 830, 620], tip: 'Infinitely recyclable metal. Rinse before placing in recycling.' },
+        { label: 'Li-Ion Battery', category: 'E-Waste', mass: 0.045, box: [460, 660, 830, 910], tip: 'Hazardous E-Waste! Tape terminals & drop at e-waste collection point.' }
+      ],
+      svgScene: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+        <rect width="400" height="300" fill="#0A140D"/>
+        <rect x="0" y="245" width="400" height="55" fill="#102015"/>
+        <rect x="65" y="45" width="32" height="16" rx="4" fill="#38BDF8"/>
+        <path d="M58 61h46l12 28v135c0 12-10 20-22 20H68c-12 0-22-8-22-20V89l12-28z" fill="#7DD3FC" fill-opacity="0.3" stroke="#38BDF8" stroke-width="3"/>
+        <rect x="46" y="125" width="70" height="36" fill="#22C55E" fill-opacity="0.75"/>
+        <rect x="160" y="115" width="76" height="130" rx="14" fill="#334155" stroke="#94A3B8" stroke-width="3"/>
+        <text x="198" y="185" font-family="sans-serif" font-size="14" font-weight="bold" fill="#F4FBF6" text-anchor="middle">SODA</text>
+        <rect x="275" y="145" width="82" height="100" rx="12" fill="#1E1B18" stroke="#F43F5E" stroke-width="3"/>
+        <path d="M318 168l-16 28h14l-5 26 19-30h-14l2-24z" fill="#FBBF24"/>
+      </svg>`
+    };
+
+    // Make every sample consistent with the shared points / CO2 table.
+    const SAMPLE_META = {
+      plastic_bottle: { cat: 'Plastic', mass: 0.025 },            // 500 ml PET bottle, about 25 g
+      lithium_battery: { cat: 'E-Waste', mass: 0.045 },           // phone battery, about 45 g
+      pizza_box: { cat: 'Paper & Cardboard', mass: 0.05, pts: 15 }, // only the clean lid (about 50 g) is recyclable
+      soda_can: { cat: 'Metal', mass: 0.015 }                     // 330 ml aluminum can, about 15 g
+    };
+    Object.keys(SAMPLE_META).forEach(k => {
+      const m = SAMPLE_META[k], d = SAMPLE_DATA[k];
+      d.category = m.cat;
+      d.pointsEarned = m.pts != null ? m.pts : CAT[m.cat].pts;
+      d.co2SavedKg = co2For(m.cat, m.mass);
+      d.itemCount = 1;
+      d.cats = [m.cat];
+    });
+
+    function buildSamplePile() {
+      return makePileResult(SAMPLE_PILE_SCENE.objects, {
+        name: SAMPLE_PILE_SCENE.itemName, conf: SAMPLE_PILE_SCENE.confidence,
+        steps: SAMPLE_PILE_SCENE.disposalSteps, tip: SAMPLE_PILE_SCENE.ecoTip
+      });
+    }
+    function buildSampleSingle(key) {
+      const out = Object.assign({}, SAMPLE_DATA[key]);
+      delete out.svgIllustration;
+      return out;
+    }
+
+    function clearScanOutput() {
+      scanToken++;
+      currentScanResult = null;
+      $('result-content').classList.add('hidden');
+      $('result-idle').classList.remove('hidden');
+      $('laser-overlay').classList.add('hidden');
+      const layer = $('ar-overlay-layer');
+      layer.innerHTML = '';
+      layer.classList.add('hidden');
+    }
+
+    function setAiScanMode(mode) {
+      mode = mode === 'pile' ? 'pile' : 'single';
+      const changed = mode !== currentAiScanType;
+      currentAiScanType = mode;
+      const singleBtn = $('mode-btn-single');
+      const pileBtn = $('mode-btn-pile');
+      const mainTxt = $('dropzone-main-text');
+      const subTxt = $('dropzone-sub-text');
+      const on = 'px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-limeEco text-obsidian transition cursor-pointer';
+      const off = 'px-5 py-2 rounded-full text-xs sm:text-sm font-bold text-sage hover:text-crisp transition cursor-pointer';
+      if (mode === 'pile') {
+        pileBtn.className = on; singleBtn.className = off;
+        mainTxt.textContent = 'Drop a waste pile photo here, or browse';
+        subTxt.textContent = 'AR Pile Scan detects multiple items with color-coded bounding boxes';
+      } else {
+        singleBtn.className = on; pileBtn.className = off;
+        mainTxt.textContent = 'Drop an item photo here, or browse';
+        subTxt.textContent = 'Supports JPG, PNG, WEBP • Instant AI material & disposal guide';
+      }
+      $('analyze-btn-text').textContent = mode === 'pile' ? 'Run AR Pile Scan' : 'Analyze Item with AI';
+      if (changed && currentImageBase64) {
+        // The old result belongs to the other mode, so never keep showing it.
+        if (currentSample) resetScanner(); else clearScanOutput();
+      }
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      $('drop-zone').classList.add('border-limeEco', 'bg-limeEco/10');
+    }
+
+    function handleDragLeave(e) {
+      e.preventDefault();
+      $('drop-zone').classList.remove('border-limeEco', 'bg-limeEco/10');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      $('drop-zone').classList.remove('border-limeEco', 'bg-limeEco/10');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        processImageFile(file);
+      } else {
+        showToast('Please drop a valid image file (JPG, PNG, WEBP).');
+      }
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target && e.target.files && e.target.files[0];
+      if (file) processImageFile(file);
+      if (e.target) e.target.value = '';
+    }
+
+    // Photos are shrunk to at most 1280 px: faster scans, smaller AI uploads, same accuracy.
+    function processImageFile(file) {
+      stopCamera();
+      if (!file || !/^image\//.test(file.type)) { showToast('Please choose an image file (JPG, PNG, WEBP).'); return; }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          if (!img.naturalWidth || !img.naturalHeight) { showToast('Could not read selected image file.'); return; }
+          const scale = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.max(1, Math.round(img.naturalWidth * scale));
+          const h = Math.max(1, Math.round(img.naturalHeight * scale));
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const cx = cv.getContext('2d');
+          cx.fillStyle = '#ffffff';
+          cx.fillRect(0, 0, w, h);
+          cx.drawImage(img, 0, 0, w, h);
+          const dataUrl = cv.toDataURL('image/jpeg', 0.85);
+          currentMimeType = 'image/jpeg';
+          currentImageBase64 = dataUrl.split(',')[1];
+          currentSample = null;
+          setPreviewImage(dataUrl);
+          enableAnalyzeButton();
+          showToast('Photo loaded! Click Analyze to inspect.');
+        };
+        img.onerror = () => showToast('Could not read selected image file.');
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => showToast('Could not read selected image file.');
+      reader.readAsDataURL(file);
+    }
+
+    function setPreviewImage(src) {
+      const img = $('preview-image');
+      currentImageId++;
+      img.src = src;
+      img.classList.remove('hidden');
+      $('upload-placeholder').classList.add('hidden');
+      clearScanOutput();
+      $('analyze-btn-text').textContent = currentAiScanType === 'pile' ? 'Run AR Pile Scan' : 'Analyze Item with AI';
+    }
+
+    function enableAnalyzeButton() {
+      const btn = $('analyze-btn');
+      btn.disabled = false;
+      btn.className = 'w-full btn-lime py-4 rounded-full font-display font-bold text-base transition flex items-center justify-center gap-2.5 cursor-pointer';
+    }
+
+    function loadSampleItem(key) {
+      stopCamera();
+      const isPile = currentAiScanType === 'pile';
+      const item = isPile ? null : SAMPLE_DATA[key];
+      if (!isPile && !item) return;
+      const svg = isPile ? SAMPLE_PILE_SCENE.svgScene : item.svgIllustration;
+      const b64 = btoa(unescape(encodeURIComponent(svg)));
+      currentMimeType = 'image/svg+xml';
+      currentImageBase64 = b64;
+      setPreviewImage('data:image/svg+xml;base64,' + b64);
+      currentSample = { kind: isPile ? 'pile' : 'single', key: key };
+      enableAnalyzeButton();
+      if (isPile) {
+        analyzeCurrentImage();
+      } else {
+        displayScanResult(buildSampleSingle(key));
+        showToast(`Loaded "${item.itemName}"`);
+      }
+    }
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        $('camera-input').click();
+        return;
+      }
+      try {
+        stopCamera();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        activeCameraStream = stream;
+        const video = $('camera-video');
+        video.srcObject = stream;
+        video.classList.remove('hidden');
+        $('preview-image').classList.add('hidden');
+        $('ar-overlay-layer').classList.add('hidden');
+        $('upload-placeholder').classList.add('hidden');
+        $('camera-controls').classList.remove('hidden');
+      } catch (err) {
+        showToast('Live camera is blocked here, so opening your phone camera app instead.');
+        $('camera-input').click();
+      }
+    }
+
+    function captureCameraPhoto() {
+      const video = $('camera-video');
+      const canvas = $('camera-canvas');
+      if (!video.videoWidth || !video.videoHeight) {
+        showToast('Camera frame not ready yet. Please wait a second.');
+        return;
+      }
+      const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      currentMimeType = 'image/jpeg';
+      currentImageBase64 = dataUrl.split(',')[1];
+      currentSample = null;
+      stopCamera();
+      setPreviewImage(dataUrl);
+      enableAnalyzeButton();
+      analyzeCurrentImage();
+    }
+
+    function stopCamera() {
+      if (activeCameraStream) {
+        activeCameraStream.getTracks().forEach(t => t.stop());
+        activeCameraStream = null;
+      }
+      const video = $('camera-video');
+      if (video) {
+        video.srcObject = null;
+        video.classList.add('hidden');
+      }
+      $('camera-controls').classList.add('hidden');
+      if (!currentImageBase64) {
+        $('upload-placeholder').classList.remove('hidden');
+      } else {
+        $('preview-image').classList.remove('hidden');
+      }
+    }
+
+    function resetScanner() {
+      stopCamera();
+      currentImageBase64 = null;
+      currentMimeType = 'image/jpeg';
+      currentSample = null;
+      clearScanOutput();
+      $('file-input').value = '';
+      $('preview-image').src = '';
+      $('preview-image').classList.add('hidden');
+      $('upload-placeholder').classList.remove('hidden');
+
+      const btn = $('analyze-btn');
+      btn.disabled = true;
+      btn.className = 'w-full py-4 rounded-full font-display font-bold text-base bg-white/10 text-sage cursor-not-allowed transition flex items-center justify-center gap-2.5';
+      $('analyze-btn-text').textContent = currentAiScanType === 'pile' ? 'Run AR Pile Scan' : 'Analyze Item with AI';
+    }
+
+    // ===== On-device scanner (works without Claude) =====
+    // Labels from the on-device models (MobileNet / COCO-SSD) are mapped to a waste category.
+    // Points and CO2 are then looked up in the shared CAT table, never typed in per rule.
+    const WASTE_RULES = [
+      { re: /cellular|cell phone|mobile phone|laptop|notebook computer|\bmouse\b|keyboard|\bremote\b|remote control|monitor|television|\btv\b|(?<!window )screen|charger|modem|hard disc|calculator|ipod|\bradio\b(?! telescope)|joystick|batter|\bplug\b|\bpower\b|speaker|headphone|printer|camera|hair drier|microwave|toaster/, cat: 'E-Waste' },
+      { re: /beer bottle|wine bottle|wine glass|beer glass|goblet|vase|\bjar\b|glass|perfume|flask/, cat: 'Glass' },
+      { re: /tin can|\bcan\b|soda|foil|\bpot\b|\bpan\b|\bwok\b|ladle|beer can|spatula|\btin\b|metal|\bfork\b|\bknife\b|\bspoon\b|scissors/, cat: 'Metal' },
+      { re: /bottle|\bjug\b|(?<!sleeping )(?<!punching )\bbag\b|\btub\b|container|bucket|detergent|lotion|sunscreen|plastic|\bcup\b|packet|\bpill\b|syringe|\btoy\b(?! poodle| terrier)|\bbin\b|\btray\b|straw|\bcap\b|toothbrush/, cat: 'Plastic' },
+      { re: /carton|cardboard|\bbox\b|envelope|paper|\bbook\b|newspaper|\bmenu\b|binder|\bcrate\b|tissue|towel|wrapper|comic|magazine/, cat: 'Paper & Cardboard' },
+      { re: /banana|orange|lemon|apple|pineapple|strawberry|broccoli|carrot|sandwich|donut|\bcake\b|mushroom|pizza|bagel|pretzel|cucumber|\bcorn\b|cabbage|cauliflower|\bfig\b|pomegranate|potato|burrito|burger|hotdog|hot dog|ice cream|\bloaf\b|guacamole|zucchini|squash(?! racket)|artichoke|\bpepper\b|jackfruit|custard|\bfood\b|plate of|\begg\b|bread|vegetable|fruit|\bleaf\b|flower|meat(?! cleaver)/, cat: 'Organic' }
+    ];
+    function ruleFor(label) { const l = String(label).toLowerCase(); return WASTE_RULES.find(r => r.re.test(l)) || null; }
+    const titleCase = (s) => { s = String(s || '').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
+
+    function loadScript(src) {
+      return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load')); document.head.appendChild(s); });
+    }
+    const localModels = {};
+    async function localModel(kind) {
+      const base = 'https://cdn.jsdelivr.net/npm/';
+      if (!window.tf) await loadScript(base + '@tensorflow/tfjs@4.22.0/dist/tf.min.js');
+      if (kind === 'pile') {
+        if (!window.cocoSsd) await loadScript(base + '@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+        return localModels.coco || (localModels.coco = await window.cocoSsd.load());
+      }
+      if (!window.mobilenet) await loadScript(base + '@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js');
+      return localModels.mob || (localModels.mob = await window.mobilenet.load({ version: 2, alpha: 1.0 }));
+    }
+    async function imageReady(img) {
+      if (img.complete && img.naturalWidth) return;
+      await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('img')); });
+    }
+    async function localScan(isPile) {
+      const img = $('preview-image');
+      await imageReady(img);
+      showToast('Scanning on your device...');
+      if (isPile) {
+        const m = await localModel('pile');
+        const dets = await m.detect(img);
+        const W = img.naturalWidth || 1, H = img.naturalHeight || 1;
+        const objs = [];
+        dets.filter(d => d.score > 0.35).forEach(d => {
+          if (objs.length >= 6) return;
+          const r = ruleFor(d.class);
+          if (!r) return;
+          const [x, y, w, h] = d.bbox;
+          objs.push({
+            label: titleCase(d.class), category: r.cat, conf: d.score * 100,
+            box: [y / H * 1000, x / W * 1000, (y + h) / H * 1000, (x + w) / W * 1000]
+          });
+        });
+        if (!objs.length) throw new Error('none');
+        return makePileResult(objs);
+      }
+      const m = await localModel('single');
+      const preds = await m.classify(img, 5);
+      if (!preds.length || preds[0].probability < 0.12) throw new Error('none');
+      for (const p of preds) {
+        const r = ruleFor(p.className);
+        if (r) return makeSingle(r.cat, titleCase(p.className.split(',')[0]), p.probability * 100);
+      }
+      return makeSingle('General Waste', titleCase(preds[0].className.split(',')[0]), preds[0].probability * 100);
+    }
+
+    async function realScan(isPile) {
+      const sample = window.claude ? await window.claude.use('sample') : null;
+      if (!sample) throw new Error('no-ai');
+      const lim = await sample.limits();
+      if (!lim.images) throw new Error('no-images');
+      const bytes = Uint8Array.from(atob(currentImageBase64), c => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: currentMimeType });
+      const cats = 'Plastic|Paper & Cardboard|Glass|Metal|Organic|E-Waste|Hazardous|General Waste';
+      const shape = '"itemName":string,"category":one of ' + cats + ',"recyclability":short string,"disposalRoute":short string,"confidence":0-100,"disposalSteps":[3 short strings],"ecoTip":string';
+      const prompt = isPile
+        ? 'You are a waste-sorting expert for Bangladesh. Look at this photo of a waste pile. Return ONLY JSON: {' + shape + ',"detectedObjects":[{"label":string,"category":one of ' + cats + ',"box_2d":[ymin,xmin,ymax,xmax] (0-1000),"tip":string}]} (itemName summarises the pile, max 6 objects, one entry per physical object). If no waste is visible, set itemName to "No waste detected" and detectedObjects to [].'
+        : 'You are a waste-sorting expert for Bangladesh. Identify the single main waste item in this photo. Return ONLY JSON: {' + shape + '}. If no waste item is visible, set itemName to "No waste item detected" and confidence below 30.';
+      return await sample.json(prompt, { images: [blob], modelTier: 'quick', cache: false });
+    }
+
+    // The AI's text is kept, but points and CO2 are always recomputed from the shared table,
+    // so a model can never invent score or carbon numbers.
+    function normalizeAiResult(raw, isPile) {
+      if (!raw || typeof raw !== 'object') throw new Error('bad');
+      const name = String(raw.itemName || '').trim();
+      const conf = Number(raw.confidence);
+      if (/^no (waste|item)/i.test(name) || (Number.isFinite(conf) && conf < 30)) throw new Error('none');
+      const extra = {
+        rec: raw.recyclability, route: raw.disposalRoute,
+        steps: Array.isArray(raw.disposalSteps) ? raw.disposalSteps : null,
+        tip: raw.ecoTip
+      };
+      if (isPile) {
+        const objs = (Array.isArray(raw.detectedObjects) ? raw.detectedObjects : []).slice(0, 6).filter(o => o && typeof o === 'object').map(o => {
+          const box = Array.isArray(o.box_2d) ? o.box_2d.map(Number) : null;
+          return {
+            label: o.label, category: normalizeCategory(o.category || o.label), tip: o.tip,
+            box: box && box.length >= 4 && box.every(Number.isFinite) ? box.slice(0, 4) : null
+          };
+        });
+        if (!objs.length) throw new Error('none');
+        return makePileResult(objs, { name: name ? name.slice(0, 80) : null, conf: conf, steps: extra.steps, tip: extra.tip });
+      }
+      return makeSingle(normalizeCategory(raw.category || name), name || 'Identified Item', Number.isFinite(conf) ? conf : 0, extra);
+    }
+
+    function alignArLayer() {
+      const img = $('preview-image');
+      const layer = $('ar-overlay-layer');
+      if (!img || !layer || img.classList.contains('hidden')) return;
+      // Boxes are in % of the photo itself, so the overlay must sit exactly on the photo.
+      layer.style.right = 'auto';
+      layer.style.bottom = 'auto';
+      layer.style.left = img.offsetLeft + 'px';
+      layer.style.top = img.offsetTop + 'px';
+      layer.style.width = img.offsetWidth + 'px';
+      layer.style.height = img.offsetHeight + 'px';
+    }
+    window.addEventListener('resize', () => { if (!$('ar-overlay-layer').classList.contains('hidden')) alignArLayer(); });
+
+    async function analyzeCurrentImage() {
+      if (!currentImageBase64) return;
+
+      const laser = $('laser-overlay');
+      const analyzeBtnText = $('analyze-btn-text');
+      const isPile = currentAiScanType === 'pile';
+      const token = ++scanToken;
+
+      laser.classList.remove('hidden');
+      $('laser-status-text').textContent = isPile
+        ? 'Detecting Multiple Waste Items & AR Bounds...'
+        : 'Analyzing Material & Disposal Route...';
+      analyzeBtnText.textContent = isPile ? 'Running AR Pile Scan...' : 'Scanning with AI...';
+
+      try {
+        await sleep(950); // short visual scan sweep
+        let result;
+        if (currentSample) {
+          result = currentSample.kind === 'pile' ? buildSamplePile() : buildSampleSingle(currentSample.key);
+        } else {
+          try {
+            result = normalizeAiResult(await realScan(isPile), isPile);
+          } catch (e) {
+            if (e && e.message === 'none') throw e;
+            result = await localScan(isPile);
+          }
+        }
+        if (token !== scanToken) return; // a newer photo or mode change replaced this scan
+        const layer = $('ar-overlay-layer');
+        if (isPile) {
+          layer.classList.remove('hidden');
+          alignArLayer();
+          renderArBoundingBoxes(result.detectedObjects || []);
+        } else {
+          layer.innerHTML = '';
+          layer.classList.add('hidden');
+        }
+        displayScanResult(result);
+        showToast(isPile ? `Pile scan complete: ${result.itemCount} item${result.itemCount === 1 ? '' : 's'} detected!` : 'Scan complete! Claim your EcoPoints below.');
+      } catch (err) {
+        if (token === scanToken) {
+          showToast(err && err.message === 'none'
+            ? 'No waste item found in that photo. Try a clearer, closer photo, or pick a sample item.'
+            : 'Could not identify that item. Try a clearer, closer photo, or pick a sample item.');
+        }
+      } finally {
+        // Only the newest scan may touch the UI; an outdated one was already cleared.
+        if (token === scanToken) {
+          laser.classList.add('hidden');
+          analyzeBtnText.textContent = isPile ? 'Run AR Pile Scan Again' : 'Re-Analyze Item with AI';
+        }
+      }
+    }
+
+    function renderArBoundingBoxes(objects) {
+      const layer = $('ar-overlay-layer');
+      layer.innerHTML = '';
+
+      const palette = {
+        emerald: { border: '#10B981', bg: 'rgba(16, 185, 129, 0.16)', badgeBg: '#059669', text: '#ECFDF5' },
+        amber: { border: '#F59E0B', bg: 'rgba(245, 158, 11, 0.16)', badgeBg: '#D97706', text: '#FFFBEB' },
+        crimson: { border: '#F43F5E', bg: 'rgba(244, 63, 94, 0.18)', badgeBg: '#E11D48', text: '#FFF1F2' },
+        slate: { border: '#94A3B8', bg: 'rgba(148, 163, 184, 0.16)', badgeBg: '#475569', text: '#F8FAFC' }
+      };
+
+      objects.forEach((obj) => {
+        if (!Array.isArray(obj.box_2d) || obj.box_2d.length < 4) return;
+        const b = obj.box_2d.map(Number);
+        if (!b.every(Number.isFinite)) return;
+        const ymin = clamp(Math.min(b[0], b[2]), 0, 1000), ymax = clamp(Math.max(b[0], b[2]), 0, 1000);
+        const xmin = clamp(Math.min(b[1], b[3]), 0, 1000), xmax = clamp(Math.max(b[1], b[3]), 0, 1000);
+        const topPct = clamp(ymin / 10, 0, 94);
+        const leftPct = clamp(xmin / 10, 0, 92);
+        const heightPct = clamp((ymax - ymin) / 10, 6, 100 - topPct);
+        const widthPct = clamp((xmax - xmin) / 10, 8, 100 - leftPct);
+
+        const style = palette[obj.colorType] || palette.emerald;
+        const boxEl = document.createElement('div');
+        boxEl.className = 'ar-box';
+        boxEl.style.top = `${topPct}%`;
+        boxEl.style.left = `${leftPct}%`;
+        boxEl.style.width = `${widthPct}%`;
+        boxEl.style.height = `${heightPct}%`;
+        boxEl.style.border = `2px solid ${style.border}`;
+        boxEl.style.backgroundColor = style.bg;
+        boxEl.style.boxShadow = `0 0 16px ${style.bg}`;
+
+        boxEl.innerHTML = `
+          <div style="background:${style.badgeBg}; color:${style.text};" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold shadow-md -mt-3 ml-1 whitespace-nowrap">
+            <span>${esc(obj.label)}</span>
+            <span>• +${Number(obj.pts) || 0}</span>
+          </div>
+        `;
+        boxEl.addEventListener('click', () => showToast(`${obj.label} (${obj.action}): ${obj.tip}`));
+        layer.appendChild(boxEl);
+      });
+    }
+
+    function setClaimButton(claimed, pts) {
+      const claimBtn = $('claim-btn');
+      if (claimed) {
+        claimBtn.disabled = true;
+        claimBtn.className = 'flex-1 py-3.5 px-6 rounded-full font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 bg-emerald-500/20 text-limeEco border border-limeEco/40 cursor-default';
+        claimBtn.innerHTML = `<span>Claimed +${pts} EcoPoints</span>`;
+      } else {
+        claimBtn.disabled = false;
+        claimBtn.className = 'flex-1 btn-lime py-3.5 px-6 rounded-full font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer';
+        claimBtn.innerHTML = `<span>Claim +${pts} EcoPoints & Grow Terrarium</span>`;
+      }
+    }
+
+    function displayScanResult(data) {
+      currentScanResult = data;
+      const pts = Math.max(0, Math.round(Number(data.pointsEarned) || 0));
+      const confNum = Number(data.confidence);
+      const conf = Number.isFinite(confNum) ? clamp(Math.round(confNum), 0, 100) : 0;
+
+      $('result-idle').classList.add('hidden');
+      $('result-content').classList.remove('hidden');
+
+      $('res-category-badge').textContent = data.category || 'General Waste';
+      $('res-recyclability').textContent = data.recyclability || 'Check Local Rules';
+      $('res-item-name').textContent = data.itemName || 'Identified Item';
+      $('res-points').textContent = `+${pts} PTS`;
+      $('res-disposal-route').textContent = data.disposalRoute || 'General Waste Bin';
+      $('res-confidence').textContent = `${conf}%`;
+      $('res-confidence-bar').style.width = `${conf}%`;
+      $('res-co2').textContent = fmtCo2(data.co2SavedKg);
+      $('res-ecotip').textContent = data.ecoTip || 'Sorting waste properly reduces landfill methane emissions.';
+
+      const pileContainer = $('pile-items-container');
+      const pileList = $('pile-items-list');
+      pileList.innerHTML = '';
+      if (Array.isArray(data.detectedObjects) && data.detectedObjects.length > 0) {
+        pileContainer.classList.remove('hidden');
+        const n = data.detectedObjects.length;
+        $('pile-count-badge').textContent = `${n} item${n === 1 ? '' : 's'} detected`;
+        data.detectedObjects.forEach(obj => {
+          const badgeColor = obj.colorType === 'crimson'
+            ? 'text-rose-400 bg-rose-500/15 border-rose-500/30'
+            : obj.colorType === 'amber'
+            ? 'text-amber-300 bg-amber-500/15 border-amber-500/30'
+            : 'text-limeEco bg-limeEco/15 border-limeEco/30';
+          const row = document.createElement('div');
+          row.className = 'p-2.5 rounded-2xl bg-black/40 border border-white/10 hover:border-limeEco/40 transition cursor-pointer flex items-center justify-between gap-2';
+          row.innerHTML = `
+            <div class="truncate">
+              <div class="text-xs font-bold text-crisp truncate">${esc(obj.label)}</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeColor}">${esc(obj.action)}</span>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-bold text-limeEco">+${Number(obj.pts) || 0} pts</div>
+              <div class="text-[10px] text-sage">${fmtCo2(obj.co2)} CO₂</div>
+            </div>
+          `;
+          row.addEventListener('click', () => showToast(`${obj.label}: ${obj.tip}`));
+          pileList.appendChild(row);
+        });
+      } else {
+        pileContainer.classList.add('hidden');
+      }
+
+      const stepsList = $('res-steps');
+      stepsList.innerHTML = '';
+      (Array.isArray(data.disposalSteps) && data.disposalSteps.length ? data.disposalSteps : ['Dispose according to local waste guidelines.']).forEach((step, idx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-3 text-xs sm:text-sm text-crisp/90 bg-black/25 p-3 rounded-2xl border border-white/5';
+        const num = document.createElement('span');
+        num.className = 'w-5 h-5 rounded-full bg-limeEco/20 text-limeEco font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
+        num.textContent = String(idx + 1);
+        const txt = document.createElement('span');
+        txt.textContent = String(step);
+        li.appendChild(num);
+        li.appendChild(txt);
+        stepsList.appendChild(li);
+      });
+
+      // One claim per photo: re-analysing the same photo can never be claimed twice.
+      setClaimButton(claimedImageId === currentImageId, pts);
+    }
+
+    // ==========================================
+    // 6. PLASTIC RESIN CODE READER (#1 - #7)
+    // ==========================================
+    const RESIN_CODES = [
+      {
+        code: '#1',
+        abbr: 'PET / PETE',
+        name: 'Polyethylene Terephthalate',
+        status: 'Widely Recyclable',
+        badgeClass: 'bg-limeEco/20 text-limeEco border-limeEco/40',
+        examples: 'Clear water bottles, soft drink bottles, food jars',
+        dhakaGuidance: 'Rinse lightly, crush flat, and keep the cap screwed on so small caps do not get lost during sorting.',
+        safetyTip: 'Intended for single-use; avoid refilling with hot liquids.'
+      },
+      {
+        code: '#2',
+        abbr: 'HDPE',
+        name: 'High-Density Polyethylene',
+        status: 'Widely Recyclable',
+        badgeClass: 'bg-limeEco/20 text-limeEco border-limeEco/40',
+        examples: 'Shampoo bottles, detergent jugs, milk containers, sturdy bags',
+        dhakaGuidance: 'Stiff, opaque plastic that recycling facilities readily process. Empty completely and rinse soap residue.',
+        safetyTip: 'Very stable plastic with low chemical leaching risk.'
+      },
+      {
+        code: '#3',
+        abbr: 'PVC',
+        name: 'Polyvinyl Chloride',
+        status: 'Restricted • Special Handling',
+        badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+        examples: 'Plumbing pipes, window frames, blister packs, cling wrap',
+        dhakaGuidance: 'Never burn PVC—it releases toxic fumes. Rigid pipes go to construction recovery; soft film goes to general waste.',
+        safetyTip: 'Contains chlorine additives; keep separate from PET bottles.'
+      },
+      {
+        code: '#4',
+        abbr: 'LDPE',
+        name: 'Low-Density Polyethylene',
+        status: 'Accepted if Clean & Dry',
+        badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        examples: 'Bread bags, squeezable bottles, clean packaging film',
+        dhakaGuidance: 'Must be completely clean, dry, and free of food grease. Bundle soft films together into one bag.',
+        safetyTip: 'Switch to reusable cloth or jute bags whenever possible.'
+      },
+      {
+        code: '#5',
+        abbr: 'PP',
+        name: 'Polypropylene',
+        status: 'Widely Recyclable',
+        badgeClass: 'bg-limeEco/20 text-limeEco border-limeEco/40',
+        examples: 'Yogurt cups, takeaway containers, bottle caps, straws',
+        dhakaGuidance: 'Heat-resistant plastic accepted at many recycling centers. Wash out oil and food residue first.',
+        safetyTip: 'Safe for reuse when clean and undamaged.'
+      },
+      {
+        code: '#6',
+        abbr: 'PS',
+        name: 'Polystyrene / Styrofoam',
+        status: 'Rarely Recycled • General Waste',
+        badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+        examples: 'Foam takeaway boxes, disposable foam cups, packing foam',
+        dhakaGuidance: 'Expanded foam is bulky and rarely accepted in standard recycling. Break into smaller pieces and place in general waste.',
+        safetyTip: 'Avoid putting hot food directly into foam containers.'
+      },
+      {
+        code: '#7',
+        abbr: 'OTHER',
+        name: 'Polycarbonate, Bioplastics & Multi-Layer',
+        status: 'Check Material • Mostly General',
+        badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        examples: 'Multi-layer snack pouches, large water dispensers, phone cases',
+        dhakaGuidance: 'Large reusable water dispensers are returned to water suppliers; multi-layer foil pouches go to general waste.',
+        safetyTip: 'Look for BPA-free labels on reusable #7 bottles.'
+      }
+    ];
+
+    let selectedResinCode = '#1';
+
+    function initResinReader() {
+      const grid = document.getElementById('resin-buttons-grid');
+      grid.innerHTML = RESIN_CODES.map(r => {
+        const active = r.code === selectedResinCode;
+        return `
+          <button type="button" id="resin-btn-${r.code.replace('#', '')}" onclick="selectResinCode('${r.code}')" class="p-3 rounded-2xl border text-center transition cursor-pointer ${
+            active
+              ? 'bg-limeEco text-obsidian border-limeEco font-bold shadow-[0_0_18px_rgba(126,217,87,0.45)]'
+              : 'bg-black/35 text-crisp border-white/10 hover:border-limeEco/40'
+          }">
+            <div class="font-display font-bold text-base">${r.code}</div>
+            <div class="text-[10px] ${active ? 'text-obsidian/80 font-semibold' : 'text-sage'} truncate">${r.abbr.split('/')[0].trim()}</div>
+          </button>
+        `;
+      }).join('');
+      renderResinDetail(selectedResinCode);
+    }
+
+    function selectResinCode(code) {
+      selectedResinCode = code;
+      RESIN_CODES.forEach(r => {
+        const btn = document.getElementById(`resin-btn-${r.code.replace('#', '')}`);
+        if (!btn) return;
+        const active = r.code === code;
+        btn.className = `p-3 rounded-2xl border text-center transition cursor-pointer ${
+          active
+            ? 'bg-limeEco text-obsidian border-limeEco font-bold shadow-[0_0_18px_rgba(126,217,87,0.45)]'
+            : 'bg-black/35 text-crisp border-white/10 hover:border-limeEco/40'
+        }`;
+        const sub = btn.querySelector('div:nth-child(2)');
+        if (sub) sub.className = `text-[10px] ${active ? 'text-obsidian/80 font-semibold' : 'text-sage'} truncate`;
+      });
+      renderResinDetail(code);
+    }
+
+    function renderResinDetail(code) {
+      const r = RESIN_CODES.find(item => item.code === code) || RESIN_CODES[0];
+      const card = document.getElementById('resin-detail-card');
+      card.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-white/10">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5 mb-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold border ${r.badgeClass}">${r.status}</span>
+            </div>
+            <h4 class="font-display font-bold text-2xl sm:text-3xl text-crisp">Resin ${r.code} — ${r.abbr}</h4>
+            <p class="text-xs text-sage mt-0.5">${r.name}</p>
+          </div>
+          <div class="w-14 h-14 rounded-2xl bg-limeEco/15 border border-limeEco/35 flex flex-col items-center justify-center text-limeEco font-display font-bold">
+            <span class="text-xs">♻️</span>
+            <span class="text-base">${r.code}</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-black/35 border border-white/5">
+            <div class="text-[11px] uppercase tracking-wider text-limeEco font-bold mb-1">Common Items</div>
+            <p class="text-xs sm:text-sm text-crisp/90 leading-relaxed">${r.examples}</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-black/35 border border-white/5">
+            <div class="text-[11px] uppercase tracking-wider text-limeEco font-bold mb-1">Safety & Handling</div>
+            <p class="text-xs sm:text-sm text-crisp/90 leading-relaxed">${r.safetyTip}</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-limeEco/10 border border-limeEco/25">
+          <div class="text-xs font-bold text-limeEco uppercase tracking-wider mb-1">Local Disposal Guidance</div>
+          <p class="text-xs sm:text-sm text-crisp leading-relaxed">${r.dhakaGuidance}</p>
+        </div>
+      `;
+    }
+
+    function handleResinPhotoUpload(e) {
+      const file = e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      showToast('Photo received. Automatic resin-stamp reading is not available, so please tap the number (#1 to #7) below.');
+      e.target.value = '';
+    }
+
+    // ==========================================
+    // 7. GAMIFICATION, CHARTS & PARTICLES
+    // ==========================================
+    const RANKS = [
+      { name: 'Sprout Tier', min: 0 },
+      { name: 'Forest Guardian', min: 300 },
+      { name: 'Earth Champion', min: 600 }
+    ];
+    function rankInfo(pts) {
+      let i = 0;
+      RANKS.forEach((r, idx) => { if (pts >= r.min) i = idx; });
+      const cur = RANKS[i], next = RANKS[i + 1] || null;
+      // Progress is measured inside the current tier (e.g. 300 to 600), not from zero.
+      const pct = next ? clamp(Math.round((pts - cur.min) / (next.min - cur.min) * 100), 0, 100) : 100;
+      return { cur: cur, next: next, pct: pct, left: next ? Math.max(0, next.min - pts) : 0 };
+    }
+
+    // Calendar-day helpers (noon avoids daylight-saving edge cases).
+    function dayOffset(offset) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - offset); return d; }
+    function dayBucket(offset) { return appState.daily[dayKey(dayOffset(offset).getTime())] || { co2: 0, points: 0, items: 0 }; }
+    function sumDays(fromOffset, count, field) {
+      let t = 0;
+      for (let i = fromOffset; i < fromOffset + count; i++) t += Number(dayBucket(i)[field]) || 0;
+      return t;
+    }
+    function computeStreak() {
+      let streak = 0, off = 0;
+      if (!(dayBucket(0).items > 0)) off = 1; // a streak stays alive until the end of the next day
+      while (off < 400 && dayBucket(off).items > 0) { streak++; off++; }
+      return streak;
+    }
+
+    function claimScanPoints(event) {
+      const r = currentScanResult;
+      if (!r || claimedImageId === currentImageId) return;
+      claimedImageId = currentImageId;
+
+      const earned = Math.max(0, Math.round(Number(r.pointsEarned) || 0));
+      const co2 = Math.max(0, Number(r.co2SavedKg) || 0);
+      const items = Math.max(1, Math.round(Number(r.itemCount) || 1));
+      const cats = Array.isArray(r.cats) && r.cats.length ? r.cats : [normalizeCategory(r.category)];
+      const ts = Date.now();
+
+      appState.points += earned;
+      appState.itemsCount += items;
+      appState.co2Saved = r3(appState.co2Saved + co2);
+
+      const dk = dayKey(ts), mk = monthKey(ts);
+      const d = appState.daily[dk] || (appState.daily[dk] = { co2: 0, points: 0, items: 0 });
+      const m = appState.monthly[mk] || (appState.monthly[mk] = { co2: 0, points: 0, items: 0 });
+      [d, m].forEach(b => { b.co2 = r3(b.co2 + co2); b.points += earned; b.items += items; });
+      Object.keys(appState.daily).sort().slice(0, -60).forEach(k => delete appState.daily[k]);
+
+      if (cats.indexOf('Plastic') !== -1) appState.badges.plastic = true;
+      if (cats.indexOf('E-Waste') !== -1) appState.badges.ewaste = true;
+
+      appState.history.unshift({
+        name: String(r.itemName || 'Item').slice(0, 80),
+        category: String(r.category || 'General Waste'),
+        cats: cats,
+        points: earned,
+        co2: r3(co2),
+        items: items,
+        time: 'Just now',
+        ts: ts
+      });
+      if (appState.history.length > 100) appState.history.length = 100;
+
+      appState.badges = deriveBadges(appState);
+      saveState();
+      spawnConfetti(event && event.clientX, event && event.clientY);
+      showToast(`+${earned} EcoPoints earned! Terrarium nourished.`);
+      setClaimButton(true, earned);
+    }
+
+    function setBadge(id, on) {
+      const b = $(id);
+      if (!b) return;
+      b.classList.toggle('opacity-55', !on);
+      b.classList.toggle('bg-white/5', !on);
+      b.classList.toggle('border-white/10', !on);
+      b.classList.toggle('bg-limeEco/15', on);
+      b.classList.toggle('border-limeEco/35', on);
+    }
+
+    function renderDashboard() {
+      $('nav-points').textContent = appState.points;
+      $('dash-points').textContent = appState.points;
+      $('dash-items').textContent = appState.itemsCount;
+      $('dash-co2').textContent = fmtCo2(appState.co2Saved);
+      $('hero-co2-stat').textContent = fmtCo2(appState.co2Saved);
+      $('dash-streak').textContent = `${computeStreak()}d`;
+
+      const rk = rankInfo(appState.points);
+      $('rank-badge').textContent = rk.cur.name;
+      $('rank-percent').textContent = `${rk.pct}%`;
+      $('rank-progress-bar').style.width = `${rk.pct}%`;
+      $('rank-next-text').textContent = rk.next ? `${rk.left} pts away from ${rk.next.name} rank` : 'Top rank reached. Thank you for keeping Bangladesh clean!';
+
+      const b = deriveBadges(appState);
+      setBadge('badge-first', !!b.first);
+      setBadge('badge-plastic', !!b.plastic);
+      setBadge('badge-ewaste', !!b.ewaste);
+      setBadge('badge-master', !!b.master);
+
+      const list = $('scan-history-list');
+      list.innerHTML = '';
+      appState.history.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between text-xs p-2.5 rounded-xl bg-black/30 border border-white/5';
+        row.innerHTML = `
+          <div class="truncate pr-2">
+            <span class="font-semibold text-crisp">${esc(item.name)}</span>
+            <span class="text-sage block text-[10px]">${esc(item.category)} • ${item.ts ? timeAgo(item.ts) : esc(item.time)}${item.co2 > 0 ? ' • ' + fmtCo2(item.co2) + ' CO₂' : ''}</span>
+          </div>
+          <span class="font-bold text-limeEco shrink-0">+${Number(item.points) || 0}</span>
+        `;
+        list.appendChild(row);
+      });
+      if (!appState.history.length) {
+        list.innerHTML = '<div class="text-xs text-sage p-3 rounded-xl bg-black/25 border border-white/5 text-center">No scans yet. Scan your first item to start your history.</div>';
+      }
+    }
+
+    function renderWeeklyImpactChart() {
+      // Trend badges: this 7 days vs the 7 days before (computed from real claims, not fixed text).
+      const thisWeek = sumDays(0, 7, 'points'), prevWeek = sumDays(7, 7, 'points');
+      const trendEl = $('weekly-trend');
+      if (trendEl) {
+        if (prevWeek > 0) {
+          const pct = Math.round((thisWeek - prevWeek) / prevWeek * 100);
+          trendEl.textContent = `${pct >= 0 ? '+' : ''}${pct}%`;
+        } else {
+          trendEl.textContent = `${thisWeek} pts`;
+        }
+      }
+      const tt = $('terrarium-trend');
+      if (tt) tt.textContent = `${sumDays(0, 7, 'items')} items`;
+
+      const canvas = $('weekly-impact-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const ctx = canvas.getContext('2d');
+      if (weeklyChartInstance) weeklyChartInstance.destroy();
+
+      // Last 7 calendar days, oldest first, ending today.
+      const labels = [], data = [];
+      for (let i = 6; i >= 0; i--) {
+        labels.push(dayOffset(i).toLocaleDateString('en-US', { weekday: 'short' }));
+        data.push(dayBucket(i).points);
+      }
+      const bg = data.map((_, i) => i === 6 ? '#7ED957' : 'rgba(126,217,87,0.5)');
+      weeklyChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: labels, datasets: [{ label: 'EcoPoints', data: data, backgroundColor: bg, borderRadius: 6 }] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#9CAFA3', font: { size: 10 } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: '#9CAFA3', font: { size: 10 }, precision: 0 }, grid: { color: 'rgba(255,255,255,0.05)' } }
+          }
+        }
+      });
+    }
+
+    // ==========================================
+    // 7B. INTERACTIVE GRAPHS & INSIGHTS (CHART.JS)
+    // ==========================================
+    // The three reference datasets are fixed sample figures and are labelled as such in the UI.
+    const GRAPH_DATASETS = {
+      bd_aqi: {
+        title: 'Major Cities in Bangladesh (Sample AQI Index)',
+        subtitle: 'Sample Air Quality Index comparison across major Bangladeshi cities (higher = poorer air quality). Not live data.',
+        unitBadge: 'Unit: AQI Score',
+        suffix: ' AQI',
+        headline: 'Dhaka, Gazipur & Narayanganj show the highest AQI in this sample.',
+        body: 'Brick kilns, vehicular emissions, and open burning of municipal & plastic waste drive elevated AQI levels in urban centers. Source separation and zero-waste habits help reduce open burning.',
+        labels: ['Dhaka', 'Gazipur', 'Narayanganj', 'Chattogram', 'Khulna', 'Rajshahi', 'Sylhet'],
+        values: [218, 196, 189, 152, 134, 121, 94],
+        colors: ['#7ED957', '#84CC16', '#65A30D', '#4ADE80', '#34D399', '#2DD4BF', '#A3E635'],
+        highlights: [
+          { label: 'Highest AQI City', val: 'Dhaka (218)' },
+          { label: 'Lowest AQI City', val: 'Sylhet (94)' },
+          { label: 'Key Waste Link', val: 'Stop Open Burning' }
+        ]
+      },
+      world_aqi: {
+        title: 'Selected World Cities (Sample AQI Benchmark)',
+        subtitle: 'Sample comparison of urban air pollution levels across selected global cities. Not live data.',
+        unitBadge: 'Unit: AQI Score',
+        suffix: ' AQI',
+        headline: 'South Asian megacities rank highest in this sample.',
+        body: 'Comparing global AQI benchmarks highlights why clean energy transitions, strict industrial controls, and proper waste management are vital worldwide.',
+        labels: ['Lahore', 'Delhi', 'Dhaka', 'Cairo', 'Jakarta', 'Beijing', 'Tokyo'],
+        values: [242, 229, 218, 158, 138, 102, 46],
+        colors: ['#7ED957', '#65A30D', '#84CC16', '#4ADE80', '#34D399', '#2DD4BF', '#BEF264'],
+        highlights: [
+          { label: 'Highest in Sample', val: 'Lahore (242)' },
+          { label: 'Lowest in Sample', val: 'Tokyo (46)' },
+          { label: 'Global Focus', val: 'Clean Air & Zero Waste' }
+        ]
+      },
+      waste_mix: {
+        title: 'Bangladesh Urban Municipal Waste Composition (%)',
+        subtitle: 'Illustrative breakdown of urban household waste streams before sorting (shares add up to 100%).',
+        unitBadge: 'Unit: Share (%)',
+        suffix: '%',
+        headline: 'About 90% of urban waste is organic or recyclable material.',
+        body: 'Organic (64%) + plastic (12%) + paper (9%) + metal & glass (5%) = 90%. Composting food scraps and recycling clean plastic, paper, and metal can drastically shrink what ends up in overflowing landfills.',
+        labels: ['Organic / Food', 'Plastic & Polythene', 'Paper & Cardboard', 'Metal & Glass', 'E-Waste & Other'],
+        values: [64, 12, 9, 5, 10],
+        colors: ['#7ED957', '#4ADE80', '#22C55E', '#A3E635', '#15803D'],
+        highlights: [
+          { label: 'Largest Stream', val: 'Organic (64%)' },
+          { label: 'Recyclable Dry Mix', val: 'Plastic + Paper (21%)' },
+          { label: 'Target Action', val: 'Segregate at Source' }
+        ]
+      }
+    };
+
+    // Built from the user's own claimed scans (monthly totals), so it is always their real data.
+    function buildEcoTrendDataset() {
+      const now = new Date();
+      const labels = [], kg = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        labels.push(d.toLocaleDateString('en-US', { month: 'short' }));
+        kg.push((appState.monthly[monthKey(d.getTime())] || {}).co2 || 0);
+      }
+      const max = Math.max.apply(null, kg);
+      const useGrams = max < 1;
+      const values = kg.map(v => useGrams ? Math.round(v * 1000) : r3(v));
+      const bestIdx = kg.indexOf(max);
+      const cur = kg[5], prev = kg[4];
+      let growth = '—';
+      if (prev > 0) { const pct = Math.round((cur - prev) / prev * 100); growth = `${pct >= 0 ? '+' : ''}${pct}%`; }
+      const total = appState.co2Saved;
+      return {
+        title: 'Your Monthly CO₂ Saved',
+        subtitle: 'Estimated CO₂ from the scans you claimed in each of the last 6 months.',
+        unitBadge: useGrams ? 'Unit: g CO₂ saved' : 'Unit: kg CO₂ saved',
+        suffix: useGrams ? ' g' : ' kg',
+        headline: total > 0 ? `You have saved about ${fmtCo2(total)} of CO₂ so far.` : 'Claim your first scan to start your CO₂ chart.',
+        body: 'Each figure is an estimate: typical item weight multiplied by a recycling savings factor for that material. Every claimed scan is added to the month it was claimed.',
+        labels: labels,
+        values: values,
+        colors: labels.map(() => '#7ED957'),
+        highlights: [
+          { label: 'All-time CO₂ saved (est.)', val: fmtCo2(total) },
+          { label: 'Best of last 6 months', val: max > 0 ? `${labels[bestIdx]} (${fmtCo2(max)})` : '—' },
+          { label: 'This month vs last month', val: growth }
+        ]
+      };
+    }
+
+    function selectGraphDataset(key) {
+      currentGraphDatasetKey = key;
+      document.querySelectorAll('.ds-tab').forEach(tab => {
+        tab.className = 'ds-tab p-4 rounded-2xl text-left transition cursor-pointer glass-card';
+      });
+      const activeTab = $(`ds-tab-${key}`);
+      if (activeTab) {
+        activeTab.className = 'ds-tab p-4 rounded-2xl text-left transition cursor-pointer bg-limeEco/15 border border-limeEco/60';
+      }
+      renderMainEcoChart();
+    }
+
+    function setChartStyle(style) {
+      currentChartStyle = style;
+      ['bar', 'line', 'doughnut'].forEach(s => {
+        const btn = $(`chart-type-${s}`);
+        if (!btn) return;
+        if (s === style) {
+          btn.className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-limeEco text-obsidian transition cursor-pointer';
+        } else {
+          btn.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-sage hover:text-crisp transition cursor-pointer';
+        }
+      });
+      renderMainEcoChart();
+    }
+
+    function renderMainEcoChart() {
+      const ds = currentGraphDatasetKey === 'eco_trend' ? buildEcoTrendDataset() : (GRAPH_DATASETS[currentGraphDatasetKey] || GRAPH_DATASETS.bd_aqi);
+      $('active-chart-title').textContent = ds.title;
+      $('active-chart-subtitle').textContent = ds.subtitle;
+      $('active-chart-unit-badge').textContent = ds.unitBadge;
+      $('insight-headline').textContent = ds.headline;
+      $('insight-body').textContent = ds.body;
+
+      $('insight-metrics-list').innerHTML = ds.highlights.map(h => `
+        <div class="p-3 rounded-2xl bg-black/35 border border-white/5 flex items-center justify-between text-xs">
+          <span class="text-sage">${esc(h.label)}</span>
+          <span class="font-display font-bold text-limeEco">${esc(h.val)}</span>
+        </div>
+      `).join('');
+
+      const canvas = $('ecoscan-main-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const ctx = canvas.getContext('2d');
+
+      if (ecoChartInstance) {
+        ecoChartInstance.destroy();
+      }
+
+      const isDoughnut = currentChartStyle === 'doughnut';
+      const isLine = currentChartStyle === 'line';
+
+      ecoChartInstance = new Chart(ctx, {
+        type: currentChartStyle,
+        data: {
+          labels: ds.labels,
+          datasets: [{
+            label: ds.unitBadge,
+            data: ds.values,
+            backgroundColor: isLine ? 'rgba(126, 217, 87, 0.22)' : ds.colors,
+            borderColor: isLine ? '#7ED957' : '#060D08',
+            borderWidth: isLine ? 3 : 2,
+            borderRadius: currentChartStyle === 'bar' ? 10 : 0,
+            fill: isLine,
+            tension: 0.35,
+            pointBackgroundColor: '#BEF264',
+            pointRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: isDoughnut,
+              labels: { color: '#F4FBF6', font: { family: 'Plus Jakarta Sans' } }
+            },
+            tooltip: {
+              backgroundColor: '#0B160E',
+              titleColor: '#7ED957',
+              bodyColor: '#F4FBF6',
+              borderColor: 'rgba(126, 217, 87, 0.4)',
+              borderWidth: 1,
+              callbacks: {
+                label: (c) => {
+                  const v = (c.parsed && typeof c.parsed === 'object') ? c.parsed.y : c.parsed;
+                  return `${c.label}: ${v}${ds.suffix || ''}`;
+                }
+              }
+            }
+          },
+          scales: isDoughnut ? {} : {
+            x: {
+              ticks: { color: '#9CAFA3', font: { family: 'Plus Jakarta Sans', size: 12 } },
+              grid: { color: 'rgba(255, 255, 255, 0.05)' }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: '#9CAFA3', font: { family: 'Plus Jakarta Sans', size: 12 } },
+              grid: { color: 'rgba(126, 217, 87, 0.08)' }
+            }
+          }
+        }
+      });
+    }
+
+    // ==========================================
+    // 10. ECO-WRAPPED CARD GENERATOR & PNG EXPORT
+    // ==========================================
+    function openEcoWrappedModal() {
+      $('wrap-rank-title').textContent = $('rank-badge').textContent.trim();
+      $('wrap-points').textContent = appState.points;
+      $('wrap-co2').textContent = fmtCo2(appState.co2Saved);
+      $('wrap-items').textContent = appState.itemsCount;
+      $('wrap-year').textContent = new Date().getFullYear();
+      $('ecowrapped-modal').classList.remove('hidden');
+    }
+
+    function closeEcoWrappedModal() {
+      $('ecowrapped-modal').classList.add('hidden');
+    }
+
+    function downloadEcoWrappedPng() {
+      const canvas = $('wrapped-export-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const year = new Date().getFullYear();
+      // The canvas is reused, so reset its drawing state on every export.
+      ctx.clearRect(0, 0, w, h);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+
+      const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+      bgGrad.addColorStop(0, '#102617');
+      bgGrad.addColorStop(0.5, '#07120A');
+      bgGrad.addColorStop(1, '#040905');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const glow = ctx.createRadialGradient(w * 0.5, h * 0.34, 20, w * 0.5, h * 0.34, 340);
+      glow.addColorStop(0, 'rgba(126, 217, 87, 0.32)');
+      glow.addColorStop(1, 'rgba(6, 13, 8, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(126, 217, 87, 0.45)';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(36, 36, w - 72, h - 72);
+
+      ctx.fillStyle = '#F4FBF6';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.fillText('EcoScan', 80, 120);
+
+      ctx.fillStyle = '#7ED957';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${year} ECO-WRAPPED`, w - 80, 118);
+
+      ctx.beginPath();
+      ctx.arc(w / 2, 390, 145, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(16, 38, 23, 0.85)';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#7ED957';
+      ctx.stroke();
+
+      ctx.font = '120px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#F4FBF6';
+      ctx.fillText('🌿', w / 2, 430);
+
+      const rankClean = $('rank-badge').textContent.trim();
+      ctx.fillStyle = '#F4FBF6';
+      ctx.font = 'bold 48px sans-serif';
+      ctx.fillText(rankClean || 'Sprout Tier', w / 2, 615);
+
+      const stats = [
+        { label: 'ECOPOINTS', val: `${appState.points} PTS`, x: 70, y: 760, color: '#7ED957' },
+        { label: 'CO2 SAVED (EST.)', val: fmtCo2(appState.co2Saved), x: 275, y: 760, color: '#F4FBF6' },
+        { label: 'SORTED', val: `${appState.itemsCount} item${appState.itemsCount === 1 ? '' : 's'}`, x: 480, y: 760, color: '#BEF264' }
+      ];
+
+      ctx.textAlign = 'left';
+      stats.forEach(s => {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.fillRect(s.x, s.y, 185, 165);
+        ctx.strokeStyle = 'rgba(126, 217, 87, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(s.x, s.y, 185, 165);
+
+        ctx.fillStyle = '#9CAFA3';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText(s.label, s.x + 18, s.y + 50);
+
+        // Shrink long values so they always stay inside the box.
+        let px = 32;
+        ctx.font = `bold ${px}px sans-serif`;
+        while (px > 14 && ctx.measureText(s.val).width > 149) { px -= 1; ctx.font = `bold ${px}px sans-serif`; }
+        ctx.fillStyle = s.color;
+        ctx.fillText(s.val, s.x + 18, s.y + 115);
+      });
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#9CAFA3';
+      ctx.font = '24px sans-serif';
+      ctx.fillText('AI Botanical Waste Intelligence • Bangladesh', w / 2, 1185);
+
+      const link = document.createElement('a');
+      link.download = `EcoScan-Wrapped-${appState.points}pts.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Eco-Wrapped PNG card downloaded!');
+    }
+
+    function copyToClipboardSafe(text, successMsg) {
+      const fallback = () => {
+        try {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = text;
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          showToast(ok ? successMsg : 'Could not copy automatically.');
+        } catch (err) {
+          showToast('Could not copy automatically.');
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg), fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    function copyEcoWrappedText() {
+      const summary = `My ${new Date().getFullYear()} EcoScan Wrapped!\nRank: ${$('rank-badge').textContent.trim()}\nEcoPoints: ${appState.points} PTS\nCO₂ Saved (est.): ${fmtCo2(appState.co2Saved)}\nItems Sorted: ${appState.itemsCount}`;
+      copyToClipboardSafe(summary, 'Eco-Wrapped summary copied to clipboard!');
+    }
+
+    // ==========================================
+    // 10B. SPONSOR & DIRECT EMAIL HANDLER
+    // ==========================================
+    const CREATOR_EMAIL = '22104b4470rumc@gmail.com';
+
+    function buildFormattedInquiryText() {
+      const name = document.getElementById('contact-name').value.trim();
+      const topic = document.getElementById('contact-topic').value;
+      const senderEmail = document.getElementById('contact-sender-email').value.trim();
+      const message = document.getElementById('contact-message-bar').value.trim();
+
+      return {
+        subject: `[EcoScan] ${topic} from ${name || 'Visitor'}`,
+        body: `Topic: ${topic}\nName / Org: ${name || 'N/A'}\nReply Email: ${senderEmail || 'Not provided'}\n\nMessage:\n${message}`
+      };
+    }
+
+    function sendDirectEmailToCreator(event) {
+      event.preventDefault();
+      if (!document.getElementById('contact-message-bar').value.trim()) { showToast('Please write a message first.'); return; }
+      const { subject, body } = buildFormattedInquiryText();
+      const mailtoUrl = `mailto:${CREATOR_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+      window.location.href = mailtoUrl;
+
+      const statusBox = document.getElementById('contact-dispatch-status');
+      statusBox.classList.remove('hidden');
+      statusBox.innerHTML = `Prepared email for <strong class="text-limeEco">${CREATOR_EMAIL}</strong> with subject "<strong>${esc(subject)}</strong>". If your mail app didn't open automatically, click <a href="${esc(mailtoUrl)}" class="underline text-limeEco font-bold">here to launch mail</a> or copy your draft.`;
+      showToast(`Routing message to ${CREATOR_EMAIL}`);
+    }
+
+    function copyCreatorEmail() {
+      copyToClipboardSafe(CREATOR_EMAIL, `Copied ${CREATOR_EMAIL} to clipboard!`);
+    }
+
+    function copyFormattedMessage() {
+      const { subject, body } = buildFormattedInquiryText();
+      const fullText = `To: ${CREATOR_EMAIL}\nSubject: ${subject}\n\n${body}`;
+      copyToClipboardSafe(fullText, `Copied message addressed to ${CREATOR_EMAIL}!`);
+    }
+
+    // ==========================================
+    // 11. INTERACTIVE QUICK WASTE GUIDE
+    // ==========================================
+    const WASTE_CATEGORIES = [
+      {
+        title: 'Organic Waste',
+        group: 'Organic',
+        dotColor: 'bg-emerald-400',
+        summary: 'Keep food scraps separate; compost where a suitable system exists.',
+        dos: ['Peels, fruit cores, coffee grounds & tea leaves', 'Compostable yard trimmings'],
+        donts: ['Avoid mixing plastic bags or foil wrappers into compost']
+      },
+      {
+        title: 'Paper & Cardboard',
+        group: 'Recyclable',
+        dotColor: 'bg-sky-400',
+        summary: 'Keep clean and dry. Food-soiled paper may not be recyclable.',
+        dos: ['Flatten cardboard boxes & bundle clean newspapers', 'Keep dry & free of oil'],
+        donts: ['Skip heavily grease-stained food boxes or waxed cups']
+      },
+      {
+        title: 'Plastic',
+        group: 'Recyclable',
+        dotColor: 'bg-amber-400',
+        summary: 'Empty and rinse if needed; check whether local collectors accept that type.',
+        dos: ['Rinse bottles & containers, crush to save space', 'Check resin code (#1, #2, #5)'],
+        donts: ['Don’t leave liquids inside bottles or burn plastics']
+      },
+      {
+        title: 'Metal & Glass',
+        group: 'Recyclable',
+        dotColor: 'bg-limeEco',
+        summary: 'Separate clean cans and jars. Never handle broken glass with bare hands.',
+        dos: ['Rinse aluminum cans & glass jars', 'Wrap sharp glass safely before disposal'],
+        donts: ['Never handle shards bare-handed; keep hazardous bulbs separate']
+      },
+      {
+        title: 'E-Waste & Batteries',
+        group: 'Special',
+        dotColor: 'bg-rose-400',
+        summary: 'Do not mix with household rubbish. Use a designated collection service.',
+        dos: ['Tape battery terminals & use e-waste drop-off points', 'Back up & wipe old devices'],
+        donts: ['Never throw lithium batteries or electronics into general bins']
+      },
+      {
+        title: 'General Waste',
+        group: 'Special',
+        dotColor: 'bg-slate-400',
+        summary: 'Use for items not accepted by available recycling or special collection.',
+        dos: ['Bag residual non-recyclable items securely', 'Minimize by choosing reusable goods'],
+        donts: ['Avoid putting hazardous chemicals or batteries here']
+      }
+    ];
+
+    function filterGuide(group) {
+      currentGuideCategory = group;
+      document.querySelectorAll('.guide-pill').forEach(btn => {
+        if (btn.getAttribute('data-filter') === group) {
+          btn.className = 'guide-pill px-4 py-2 rounded-full text-xs font-semibold bg-limeEco text-obsidian cursor-pointer transition';
+        } else {
+          btn.className = 'guide-pill px-4 py-2 rounded-full text-xs font-semibold glass-pill text-sage hover:text-crisp cursor-pointer transition';
+        }
+      });
+      renderWasteGuide(group);
+    }
+
+    function renderWasteGuide(group) {
+      const grid = document.getElementById('waste-guide-grid');
+      grid.innerHTML = '';
+      const filtered = group === 'all' ? WASTE_CATEGORIES : WASTE_CATEGORIES.filter(c => c.group === group);
+
+      filtered.forEach(cat => {
+        const card = document.createElement('div');
+        card.className = 'glass-card rounded-3xl p-6 flex flex-col justify-between cursor-pointer';
+        card.onclick = () => {
+          const detail = card.querySelector('.guide-extra');
+          detail.classList.toggle('hidden');
+        };
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full ${cat.dotColor} shadow-[0_0_10px_currentColor]"></span>
+                <h3 class="font-display font-bold text-lg text-crisp">${cat.title}</h3>
+              </div>
+              <span class="text-[11px] text-limeEco font-medium">Details</span>
+            </div>
+            <p class="text-xs sm:text-sm text-sage leading-relaxed">${cat.summary}</p>
+          </div>
+          <div class="guide-extra hidden mt-4 pt-4 border-t border-white/10 space-y-2 text-xs">
+            <div class="text-limeEco font-semibold">Do: <span class="text-crisp/90 font-normal">${cat.dos.join(' • ')}</span></div>
+            <div class="text-rose-300 font-semibold">Avoid: <span class="text-crisp/90 font-normal">${cat.donts.join(' • ')}</span></div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // ==========================================
+    // 12. BANGLADESH DISTRICT DISPOSAL LOCATOR
+    // ==========================================
+    const DISTRICT_HUBS = {
+      'Dhaka': [
+        { name: 'Dhanmondi & Satmasjid Recycling Hub', type: 'Recyclables & Plastics', note: 'Confirm hours & accepted items before visit' },
+        { name: 'Uttara Sector Collection Point', type: 'Mixed Dry & Drop-Off', note: 'Community listing • verify locally' }
+      ],
+      'Chattogram': [
+        { name: 'Agrabad & Nasirabad Collection Zone', type: 'Recyclables & Metal', note: 'Check local schedules before heading out' },
+        { name: 'Patenga & Halishahar Drop-Off', type: 'Dry & Bulk Sorting', note: 'Community listing • confirm details' }
+      ],
+      'Sylhet': [
+        { name: 'Zindabazar & Amberkhana Eco Point', type: 'Recyclables & Paper', note: 'Verify collection days locally' }
+      ],
+      'Rajshahi': [
+        { name: 'Shaheb Bazar & Kazla Green Point', type: 'Dry Recyclables', note: 'Confirm details before visiting' }
+      ],
+      'Khulna': [
+        { name: 'Sonadanga & Shib Bari Collection Hub', type: 'Recyclables & Scrap', note: 'Verify hours with local point' }
+      ]
+    };
+
+    function updateLocalCenters() {
+      const district = document.getElementById('district-select').value;
+      const mapLink = document.getElementById('maps-search-link');
+      mapLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`recycling waste collection center ${district} Bangladesh`)}`;
+
+      const hubs = DISTRICT_HUBS[district] || [
+        { name: `${district} Municipal & Recycling Search`, type: 'Local Collection & Drop-Off', note: 'Search Google Maps for nearby drop-off spots' },
+        { name: `${district} E-Waste & Scrap Check`, type: 'Special & Recyclable Items', note: 'Confirm hours & rules before visiting' }
+      ];
+
+      const list = document.getElementById('local-centers-list');
+      list.innerHTML = hubs.map(h => `
+        <div class="p-4 rounded-2xl bg-black/35 border border-white/10 flex items-center justify-between gap-4">
+          <div>
+            <div class="font-display font-bold text-sm sm:text-base text-crisp">${esc(h.name)}</div>
+            <div class="text-xs text-limeEco mt-0.5">${esc(h.type)}</div>
+            <div class="text-[11px] text-sage mt-1">${esc(h.note)}</div>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${h.name} ${district} Bangladesh`)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-full bg-white/5 hover:bg-limeEco/20 border border-white/10 hover:border-limeEco/40 text-xs font-semibold text-crisp hover:text-limeEco transition shrink-0">
+            Map
+          </a>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 13. FAQ ACCORDION & CLEANUP
+    // ==========================================
+    function toggleFaq(btn) {
+      const answer = btn.nextElementSibling;
+      const icon = btn.querySelector('svg');
+      answer.classList.toggle('hidden');
+      icon.classList.toggle('rotate-180');
+    }
+
+    // ===== Accounts & cloud history =====
+    const cloud = { db: null, id: null, doc: null, ready: false, timer: null };
+    function refreshAuthUi() {
+      const b = $('auth-btn');
+      if (b) b.textContent = appState.name ? appState.name.split(' ')[0] : 'Sign up';
+      const st = $('auth-status');
+      if (st) st.textContent = cloud.ready ? 'Signed in with your Claude account. Your points and scan history sync across devices.' : 'Cloud sign-in is unavailable here, so your progress is saved on this device only.';
+      const t = $('auth-title');
+      if (t) t.textContent = appState.name ? 'Your EcoScan profile' : 'Create your EcoScan profile';
+    }
+    function openAuth() {
+      $('auth-name').value = appState.name || '';
+      $('auth-modal').classList.remove('hidden');
+      refreshAuthUi();
+    }
+    function closeAuth() { $('auth-modal').classList.add('hidden'); }
+    function saveProfile() {
+      const n = $('auth-name').value.trim().slice(0, 40);
+      if (!n) { showToast('Please enter your name.'); return; }
+      appState.name = n;
+      saveState();
+      refreshAuthUi();
+      closeAuth();
+      showToast('Welcome, ' + n + '! Your history is now saved.');
+    }
+    function cloudSave() {
+      if (!cloud.ready || !cloud.doc) return;
+      clearTimeout(cloud.timer);
+      cloud.timer = setTimeout(() => {
+        cloud.doc.set(JSON.parse(JSON.stringify(appState))).catch(() => {});
+      }, 600);
+    }
+    async function initCloud() {
+      refreshAuthUi();
+      try {
+        if (!window.claude) return;
+        const user = await window.claude.use('user');
+        const db = await window.claude.use('db');
+        if (!user || !db) return;
+        cloud.id = await user.id();
+        cloud.db = db;
+        cloud.doc = db.collection('data/users/' + cloud.id).doc('ecoscan');
+        const snap = await cloud.doc.get();
+        const fromCache = snap.metadata && snap.metadata.fromCache;
+        if (snap.exists) {
+          const remote = sanitizeState(snap.data());
+          // Never lose progress: keep whichever copy has more progress, then sync it both ways.
+          const localAhead = appState.points > remote.points || (appState.points === remote.points && appState.itemsCount > remote.itemsCount);
+          if (!localAhead) {
+            appState = Object.assign({}, remote, { name: remote.name || appState.name, lang: appState.lang });
+            persistLocal();
+            renderAll();
+          }
+          cloud.ready = true;
+          if (localAhead) cloudSave();
+        } else if (!fromCache) {
+          cloud.ready = true;
+          if (appState.points > 0 || appState.name) cloudSave();
+        }
+      } catch (e) { /* stay in guest mode */ }
+      refreshAuthUi();
+    }
+    window.addEventListener('load', initCloud);
+
+    window.addEventListener('beforeunload', () => {
+      stopCamera();
+      if (ecoChartInstance) ecoChartInstance.destroy();
+      if (weeklyChartInstance) weeklyChartInstance.destroy();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyLanguage(appState.lang);
+      renderAll();
+      initResinReader();
+      renderWasteGuide(currentGuideCategory);
+      updateLocalCenters();
+      const sel = document.getElementById('district-select');
+      const stat = document.getElementById('hero-districts-stat');
+      if (sel && stat) stat.textContent = sel.options.length;
+    });
+  </script>
+</body>
+</html>
